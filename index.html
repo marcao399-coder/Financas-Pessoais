@@ -863,39 +863,60 @@
     input.value = reais.toLocaleString('pt-BR') + ',' + String(resto).padStart(2, '0');
   }
 
-  function configurarCampoMoedaLivre(input, getValorCentavos, setValorCentavos, onUpdate) {
+   function configurarCampoMoedaLivre(input, getValorCentavos, setValorCentavos, onUpdate) {
     if (!input || input._boundLivre) return;
     input._boundLivre = true;
 
+    input.setAttribute('inputmode', 'decimal');
+
+    function textoParaCentavos(texto) {
+      var limpo = String(texto).replace(/\./g, '').replace(/[^0-9,]/g, '');
+      if (limpo === '' || limpo === ',') return 0;
+      var partes = limpo.split(',');
+      var reais = parseInt(partes[0] || '0', 10) || 0;
+      var centavosStr = (partes[1] || '').slice(0, 2).padEnd(2, '0');
+      var centavos = parseInt(centavosStr, 10) || 0;
+      return (reais * 100) + centavos;
+    }
+
     input.addEventListener('focus', function () {
       var centavos = getValorCentavos();
-      this.value = centavos > 0 ? String(centavos) : '';
+      if (centavos <= 0) {
+        this.value = '';
+      } else {
+        var texto = centsToDisplay(centavos).replace(/\./g, '');
+        if (texto.endsWith(',00')) texto = texto.slice(0, -3);
+        this.value = texto;
+      }
       var len = this.value.length;
       try { this.setSelectionRange(len, len); } catch (e) {}
     });
 
     input.addEventListener('keydown', function (e) {
-      var allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','Home','End'];
+      var allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','Home','End',',','.'];
       if (allowed.indexOf(e.key) !== -1) return;
       if ((e.ctrlKey || e.metaKey) && ['a','c','v','x'].indexOf(e.key.toLowerCase()) !== -1) return;
       if (!/^[0-9]$/.test(e.key)) e.preventDefault();
     });
 
     input.addEventListener('input', function () {
-      var digitos = this.value.replace(/\D/g, '');
-      if (digitos.length > 12) digitos = digitos.slice(-12);
-      if (this.value !== digitos) this.value = digitos;
+      var val = this.value.replace(/\./g, ',').replace(/[^0-9,]/g, '');
+      var partes = val.split(',');
+      if (partes.length > 2) {
+        val = partes[0] + ',' + partes.slice(1).join('');
+      }
+      if (partes[1] && partes[1].length > 2) {
+        val = partes[0] + ',' + partes[1].slice(0, 2);
+      }
+      if (this.value !== val) this.value = val;
 
-      var centavos = parseInt(digitos, 10);
-      if (isNaN(centavos)) centavos = 0;
+      var centavos = textoParaCentavos(val);
       setValorCentavos(centavos);
       if (typeof onUpdate === 'function') onUpdate();
     });
 
     input.addEventListener('blur', function () {
-      var digitos = this.value.replace(/\D/g, '');
-      var centavos = parseInt(digitos, 10);
-      if (isNaN(centavos)) centavos = 0;
+      var centavos = textoParaCentavos(this.value);
       setValorCentavos(centavos);
       this.value = centavos > 0 ? centsToDisplay(centavos) : '0,00';
       if (typeof onUpdate === 'function') onUpdate();
