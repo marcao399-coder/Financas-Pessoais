@@ -1459,7 +1459,7 @@
   /* ------------------------------------------------------------
      DIAGNÓSTICO
      ------------------------------------------------------------ */
-  function atualizarDiagnostico() {
+    function atualizarDiagnostico() {
     var painel = $('diagPanel');
     var legenda = $('diagLegend');
     if (!painel || !legenda) return;
@@ -1472,8 +1472,32 @@
       return;
     }
 
-    var fixos = totalCustosFixos();
-    var variaveis = totalCustosVariaveis();
+    function ehCartao(nome) {
+      if (!nome) return false;
+      var limpo = nome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return limpo.indexOf('cartao') !== -1;
+    }
+
+    var fixos = 0;
+    var variaveis = 0;
+    var cartao = 0;
+
+    for (var i = 0; i < QTD_FIXAS; i++) {
+      if (ehCartao(state.despesas[i].nome)) {
+        cartao += state.despesas[i].valor;
+      } else {
+        fixos += state.despesas[i].valor;
+      }
+    }
+
+    for (var j = QTD_FIXAS; j < QTD_DESPESAS; j++) {
+      if (ehCartao(state.despesas[j].nome)) {
+        cartao += state.despesas[j].valor;
+      } else {
+        variaveis += state.despesas[j].valor;
+      }
+    }
+
     var aporte = state.aporte;
     var objetivos = state.aporteObjetivos;
     var livre = sobraRealFinal();
@@ -1486,11 +1510,18 @@
 
     var dados = [
       { nome: 'Custos Fixos',      valor: fixos,     cls: 'fixo',     pct: pctSobreRenda(fixos) },
-      { nome: 'Custos Variáveis',  valor: variaveis, cls: 'variavel', pct: pctSobreRenda(variaveis) },
+      { nome: 'Custos Variáveis',  valor: variaveis, cls: 'variavel', pct: pctSobreRenda(variaveis) }
+    ];
+
+    if (cartao > 0) {
+      dados.push({ nome: 'Cartão', valor: cartao, cls: 'cartao', pct: pctSobreRenda(cartao) });
+    }
+
+    dados.push(
       { nome: 'Aporte ao Futuro',  valor: aporte,    cls: 'emerg',    pct: pctSobreRenda(aporte) },
       { nome: 'Objetivos',         valor: objetivos, cls: 'invest',   pct: pctSobreRenda(objetivos) },
       { nome: 'Sobra Livre',       valor: livre,     cls: 'livre',    pct: pctSobreRenda(livre) }
-    ];
+    );
 
     var html = '';
     dados.forEach(function (d) {
@@ -1510,10 +1541,11 @@
     });
     painel.innerHTML = html;
 
-    var totalComprometido = fixos + variaveis;
+    var totalComprometido = fixos + variaveis + cartao;
     var pctComprometido = pctSobreRenda(totalComprometido);
     var pctFixos = pctSobreRenda(fixos);
     var pctVariaveis = pctSobreRenda(variaveis);
+    var pctCartao = pctSobreRenda(cartao);
     var pctAporte = pctSobreRenda(aporte + objetivos);
 
     var texto = '<strong>Renda total:</strong> ' + formatBRL(totalPag) + '<br>';
@@ -1521,10 +1553,13 @@
              ' (' + pctAporte.toFixed(1).replace('.', ',') + '%).<br>';
     texto += '<strong>Comprometido com contas:</strong> ' + formatBRL(totalComprometido) +
              ' (' + pctComprometido.toFixed(1).replace('.', ',') + '%) — ' +
-             pctFixos.toFixed(1).replace('.', ',') + '% fixos e ' +
-             pctVariaveis.toFixed(1).replace('.', ',') + '% variáveis.';
+             pctFixos.toFixed(1).replace('.', ',') + '% fixos, ' +
+             pctVariaveis.toFixed(1).replace('.', ',') + '% variáveis' +
+             (cartao > 0 ? ' e ' + pctCartao.toFixed(1).replace('.', ',') + '% cartão.' : '.');
 
-    if (pctFixos >= 60) {
+    if (pctCartao >= 30) {
+      texto += '<br>⚠️ Atenção ao cartão! Ele já consome ' + pctCartao.toFixed(1).replace('.', ',') + '% da sua renda.';
+    } else if (pctFixos >= 60) {
       texto += '<br>⚠️ Seus custos fixos estão pesados. Reduzir contratos recorrentes libera caixa rapidamente.';
     } else if (pctVariaveis >= 40) {
       texto += '<br>⚠️ Custos variáveis altos. Pequenos ajustes no dia a dia somam muito no fim do mês.';
