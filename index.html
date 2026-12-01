@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1E2A3A">
+<title>Planer Financeiro Pessoal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#10b981">
+             
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  :root {
+    --bg-app:#EEF1F6; --surface:#FFFFFF; --surface-2:#F7F8FA; --border:#E4E8EE;
+    --text-dark:#1E2A3A; --text-gray:#7A8798; --text-light:#A8B2C1;
+    --green:#2ECC71; --green-dark:#27AE60; --green-soft:#E9F9F0;
+    --red:#E74C3C; --red-dark:#C0392B; --red-soft:#FDEDEB;
+    --blue:#4A7DFF; --blue-dark:#2F5FE0; --blue-soft:#EAF0FF;
+    --purple:#8A5CF6; --purple-soft:#F1EBFE;
+    --orange:#FF9558; --orange-dark:#E67E22; --orange-soft:#FFF3EA;
+    --teal:#17A2B8; --teal-soft:#E5F6F9;
+    --yellow:#F5B800; --yellow-soft:#FFF8E1; --yellow-dark:#B37F00;
+    --shadow-sm:0 2px 8px rgba(20,30,50,0.06);
+    --shadow-md:0 6px 18px rgba(20,30,50,0.08);
+    --shadow-lg:0 10px 28px rgba(20,30,50,0.12);
+    --radius-sm:12px; --radius-md:18px; --radius-lg:24px;
+    --nav-height:68px;
+  }
+
+  html { font-size:16px; -webkit-text-size-adjust:100%; }
+                                              
+  body {
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;
+    background:var(--bg-app); color:var(--text-dark); min-height:100vh; min-height:100dvh;
+    padding-bottom:calc(var(--nav-height) + 16px);
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; overflow-x:hidden;
+  }
+
+  .app-header {
+    position:sticky; top:0; z-index:90;
+    background:linear-gradient(135deg,#1E2A3A 0%,#2C3E50 100%);
+    color:#FFF; padding:16px 16px 18px; border-radius:0 0 24px 24px;
+    box-shadow:var(--shadow-md); margin-bottom:16px;
+  }
+  .app-header .brand { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .app-header .brand-left { display:flex; align-items:center; gap:10px; min-width:0; }
+  .app-header .logo-badge {
+    width:40px; height:40px; border-radius:12px;
+    background:linear-gradient(135deg,#FF7A5A 0%,#E85D3A 100%);
+    display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
+    box-shadow:0 4px 10px rgba(232,93,58,0.35);
+  }
+  .app-header h1 { font-size:17px; font-weight:800; letter-spacing:-0.02em; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .app-header .subtitle { font-size:11px; font-weight:500; color:rgba(255,255,255,0.65); letter-spacing:0.04em; text-transform:uppercase; margin-top:2px; }
+
+  .month-picker { display:flex; align-items:center; justify-content:space-between; gap:8px;
+    background:rgba(255,255,255,0.10); border:1px solid rgba(255,255,255,0.16); border-radius:30px; padding:6px 8px; }
+  .month-picker .arrow-btn { width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,0.10); border:none; color:#FFF; font-size:15px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background 0.18s ease, transform 0.12s ease; flex-shrink:0; }
+  .month-picker .arrow-btn:active { transform:scale(0.94); background:rgba(255,255,255,0.22); }
+  .month-picker .mes-display { flex:1; text-align:center; min-width:0; cursor:pointer; user-select:none; padding:4px 6px; border-radius:14px; }
+  .month-picker .mes-display .md-mes { font-size:16px; font-weight:800; letter-spacing:0.02em; line-height:1.15; color:#FFF; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .month-picker .mes-display .md-status { font-size:10px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:rgba(255,255,255,0.62); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .month-picker .mes-display .md-status.salvo { color:#7DFFC1; }
+  .month-picker .today-btn { height:40px; padding:0 14px; border-radius:30px; background:rgba(255,255,255,0.10); border:none; color:#FFF;
+    font-family:inherit; font-size:11px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer;
+    transition:background 0.18s ease, transform 0.12s ease; flex-shrink:0; white-space:nowrap; }
+  .month-picker .today-btn:active { transform:scale(0.94); background:rgba(255,255,255,0.22); }
+
+  .app-main { max-width:480px; margin:0 auto; padding:0 14px; }
+  .tab-panel { display:none; animation:fadeIn 0.25s ease; }
+  .tab-panel.active { display:block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+  .card { background:var(--surface); border-radius:var(--radius-md); padding:18px 16px; margin-bottom:14px; box-shadow:var(--shadow-sm); border:1px solid var(--border); }
+  .card-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .card-header .icon-box { width:36px; height:36px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+  .card-header .icon-box.green  { background:var(--green-soft);  color:var(--green-dark); }
+  .card-header .icon-box.red    { background:var(--red-soft);    color:var(--red-dark); }
+  .card-header .icon-box.blue   { background:var(--blue-soft);   color:var(--blue-dark); }
+  .card-header .icon-box.purple { background:var(--purple-soft); color:var(--purple); }
+  .card-header .icon-box.orange { background:var(--orange-soft); color:var(--orange-dark); }
+  .card-header .icon-box.teal   { background:var(--teal-soft);   color:var(--teal); }
+  .card-header h2 { font-size:15px; font-weight:800; letter-spacing:-0.01em; color:var(--text-dark); line-height:1.2; }
+  .card-header .hint { font-size:11px; font-weight:500; color:var(--text-gray); margin-top:1px; }
+
+  .summary-grid { display:flex; flex-direction:column; gap:12px; margin-bottom:16px; }
+  .summary-card { border-radius:var(--radius-md); padding:18px 18px; color:#FFF; position:relative; overflow:hidden; box-shadow:var(--shadow-md);
+    display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .summary-card::after { content:''; position:absolute; top:-30px; right:-30px; width:100px; height:100px; border-radius:50%; background:rgba(255,255,255,0.10); pointer-events:none; }
+  .summary-card.green { background:linear-gradient(135deg,#2ECC71 0%,#27AE60 100%); box-shadow:0 6px 18px rgba(46,204,113,0.30); }
+  .summary-card.red { background:linear-gradient(135deg,#E74C3C 0%,#C0392B 100%); box-shadow:0 6px 18px rgba(231,76,60,0.30); }
+  .summary-card .sc-info { min-width:0; flex:1; }
+  .summary-card .sc-label { font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; opacity:0.92; margin-bottom:4px; }
+  .summary-card .sc-value { font-size:24px; font-weight:900; letter-spacing:-0.02em; line-height:1.1; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .summary-card .sc-icon { font-size:26px; opacity:0.35; flex-shrink:0; }
+
+  .free-money-box { background:linear-gradient(135deg,#8A5CF6 0%,#6A3FE0 100%); border-radius:var(--radius-md); padding:20px 18px; color:#FFF; text-align:center;
+    margin-bottom:16px; box-shadow:0 8px 22px rgba(138,92,246,0.30); position:relative; overflow:hidden; }
+  .free-money-box::after { content:''; position:absolute; bottom:-40px; left:-40px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.08); pointer-events:none; }
+  .free-money-box .fm-label { font-size:11px; font-weight:700; letter-spacing:0.10em; text-transform:uppercase; opacity:0.92; margin-bottom:6px; }
+  .free-money-box .fm-value { font-size:30px; font-weight:900; letter-spacing:-0.02em; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .free-money-box .fm-desc { font-size:12px; font-weight:500; opacity:0.88; margin-top:8px; line-height:1.4; }
+
+  .savings-rate-card { background:linear-gradient(135deg,#17A2B8 0%,#0F7B8C 100%); border-radius:var(--radius-md); padding:18px 18px; color:#FFF; margin-bottom:16px;
+    box-shadow:0 8px 22px rgba(23,162,184,0.28); position:relative; overflow:hidden; }
+  .savings-rate-card::after { content:''; position:absolute; top:-50px; right:-50px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,0.08); pointer-events:none; }
+  .savings-rate-card .sr-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; position:relative; z-index:1; }
+  .savings-rate-card .sr-label { font-size:11px; font-weight:700; letter-spacing:0.10em; text-transform:uppercase; opacity:0.95; display:flex; align-items:center; gap:8px; }
+  .savings-rate-card .sr-value { font-size:26px; font-weight:900; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; line-height:1; }
+  .savings-rate-card .sr-bar { height:8px; border-radius:8px; background:rgba(255,255,255,0.18); overflow:hidden; margin-bottom:8px; position:relative; z-index:1; }
+  .savings-rate-card .sr-bar-fill { height:100%; border-radius:8px; background:#FFF; width:0%; transition:width 0.45s cubic-bezier(0.2,0.9,0.3,1); box-shadow:0 0 10px rgba(255,255,255,0.6); }
+  .savings-rate-card .sr-desc { font-size:12px; font-weight:500; opacity:0.92; line-height:1.4; position:relative; z-index:1; }
+
+  .diag-panel { display:flex; flex-direction:column; gap:12px; }
+  .diag-row { display:flex; flex-direction:column; gap:6px; }
+  .diag-row .dr-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .diag-row .dr-name { font-size:12.5px; font-weight:700; color:var(--text-dark); display:flex; align-items:center; gap:8px; min-width:0; }
+  .diag-row .dr-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .diag-row .dr-dot.fixo    { background:#4A7DFF; }
+  .diag-row .dr-dot.variavel { background:#FF9558; }
+  .diag-row .dr-dot.emerg   { background:#8A5CF6; }
+  .diag-row .dr-dot.invest  { background:#17A2B8; }
+  .diag-row .dr-dot.livre   { background:#2ECC71; }
+  .diag-row .dr-vals { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .diag-row .dr-value { font-size:13px; font-weight:800; color:var(--text-dark); font-variant-numeric:tabular-nums; }
+  .diag-row .dr-percent { font-size:11.5px; font-weight:800; color:var(--text-gray); font-variant-numeric:tabular-nums; min-width:46px; text-align:right; }
+  .diag-row .dr-bar { height:8px; border-radius:8px; background:var(--surface-2); overflow:hidden; border:1px solid var(--border); }
+  .diag-row .dr-bar-fill { height:100%; border-radius:8px; width:0%; transition:width 0.45s cubic-bezier(0.2,0.9,0.3,1); }
+  .diag-row .dr-bar-fill.fixo     { background:linear-gradient(90deg,#4A7DFF 0%,#2F5FE0 100%); }
+  .diag-row .dr-bar-fill.variavel { background:linear-gradient(90deg,#FF9558 0%,#E67E22 100%); }
+  .diag-row .dr-bar-fill.emerg    { background:linear-gradient(90deg,#8A5CF6 0%,#6A3FE0 100%); }
+  .diag-row .dr-bar-fill.invest   { background:linear-gradient(90deg,#17A2B8 0%,#0F7B8C 100%); }
+  .diag-row .dr-bar-fill.livre    { background:linear-gradient(90deg,#2ECC71 0%,#27AE60 100%); }
+  .diag-empty { text-align:center; padding:22px 12px; color:var(--text-gray); font-size:13px; font-weight:500; }
+  .diag-empty i { display:block; font-size:26px; margin-bottom:8px; color:var(--text-light); }
+  .diag-legend { font-size:11px; font-weight:500; color:var(--text-gray); line-height:1.5; margin-top:2px; padding-top:12px; border-top:1px dashed var(--border); }
+  .diag-legend strong { color:var(--text-dark); font-weight:800; }
+
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:50px; padding:14px 16px; border:none; border-radius:50px;
+    font-family:inherit; font-size:15px; font-weight:800; letter-spacing:0.01em; cursor:pointer; transition:transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease; user-select:none; }
+  .btn:active { transform:scale(0.98); }
+  .btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .btn-success { background:linear-gradient(135deg,#2ECC71 0%,#27AE60 100%); color:#FFF; box-shadow:0 6px 16px rgba(46,204,113,0.30); }
+  .btn-success:disabled { background:#B8C4CF; box-shadow:none; }
+  .btn-ghost { background:var(--surface); color:var(--text-dark); border:1.5px solid var(--border); font-weight:700; font-size:13px; min-height:46px; padding:12px 14px; }
+  .btn-ghost.danger { color:var(--red-dark); border-color:#F5C6C0; background:var(--red-soft); }
+  .btn-ghost.small { min-height:38px; padding:8px 12px; font-size:12px; }
+  .btn-row { display:flex; gap:8px; margin-top:10px; }
+  .btn-row .btn { flex:1; font-size:12.5px; padding:12px 8px; min-height:46px; }
+
+  .history-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:var(--radius-sm); border:1px solid var(--border); margin-top:4px; }
+  .history-scroll table { width:100%; border-collapse:collapse; font-size:12px; min-width:520px; }
+  .history-scroll th { background:var(--surface-2); color:var(--text-gray); font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.06em;
+    padding:10px 10px; text-align:left; white-space:nowrap; border-bottom:1px solid var(--border); }
+  .history-scroll td { padding:11px 10px; font-weight:600; color:var(--text-dark); white-space:nowrap; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; }
+  .history-scroll tr:last-child td { border-bottom:none; }
+  .history-scroll td.month-name { font-weight:800; color:var(--text-dark); }
+  .history-scroll td.positive { color:var(--green-dark); font-weight:800; }
+  .history-scroll td.negative { color:var(--red-dark);   font-weight:800; }
+  .history-scroll tr.history-row { cursor:pointer; transition:background 0.15s ease; }
+  .history-scroll tr.history-row:active { background:var(--surface-2); }
+  .history-scroll tr.history-row.is-current { background:var(--blue-soft); }
+  .history-scroll tr.history-row.is-current td.month-name { color:var(--blue-dark); }
+  .history-scroll tr.history-row td.month-name::after { content:'\f054'; font-family:'Font Awesome 6 Free'; font-weight:900; font-size:9px; color:var(--text-light); margin-left:6px; }
+  .empty-history { text-align:center; padding:28px 12px; color:var(--text-gray); font-size:13px; font-weight:500; }
+  .empty-history i { display:block; font-size:26px; margin-bottom:8px; color:var(--text-light); }
+
+  .input-scroll { max-height:270px; overflow-y:auto; -webkit-overflow-scrolling:touch; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--surface-2); padding:4px 0; }
+  .input-scroll::-webkit-scrollbar { width:5px; }
+  .input-scroll::-webkit-scrollbar-thumb { background:#C8D0DA; border-radius:10px; }
+  .input-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-bottom:1px solid var(--border); min-height:56px; }
+  .input-row:last-child { border-bottom:none; }
+  .name-input { flex:1; min-width:0; min-height:44px; padding:10px 12px; border:1.5px solid transparent; border-radius:12px; background:transparent;
+    font-family:inherit; font-size:13.5px; font-weight:600; color:var(--text-dark); transition:border-color 0.18s ease, background 0.18s ease; text-overflow:ellipsis; }
+  .name-input:hover { background:rgba(255,255,255,0.7); }
+  .name-input:focus { outline:none; border-color:var(--blue); background:#FFF; box-shadow:0 0 0 3px rgba(74,125,255,0.10); }
+  .name-input::placeholder { color:var(--text-light); font-weight:500; }
+
+  .money-input { width:116px; min-height:44px; padding:10px 12px; border:1.5px solid var(--border); border-radius:12px; background:var(--surface);
+    font-family:'Inter',monospace; font-size:15px; font-weight:800; color:var(--text-dark); text-align:right; font-variant-numeric:tabular-nums;
+    transition:border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease; flex-shrink:0; }
+  .money-input:focus { outline:none; border-color:var(--blue); background:#F5F8FF; box-shadow:0 0 0 3px rgba(74,125,255,0.12); }
+  .money-input.income:focus { border-color:var(--green); background:#F2FCF7; box-shadow:0 0 0 3px rgba(46,204,113,0.14); }
+  .money-input.expense:focus { border-color:var(--red); background:#FFF6F5; box-shadow:0 0 0 3px rgba(231,76,60,0.12); }
+
+  .expense-group { margin-bottom:14px; }
+  .expense-group:last-child { margin-bottom:0; }
+  .expense-group-header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px;
+    border-radius:14px 14px 0 0; border:1px solid var(--border); border-bottom:none; background:var(--surface-2); }
+  .expense-group-header.fixos { background:linear-gradient(135deg,#EAF0FF 0%,#DCE7FF 100%); border-color:#C9D8FF; }
+  .expense-group-header.variaveis { background:linear-gradient(135deg,#FFF3EA 0%,#FFE7D3 100%); border-color:#FFD9B8; }
+  .expense-group-header .eg-left { display:flex; align-items:center; gap:10px; min-width:0; }
+  .expense-group-header .eg-icon { width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; color:#FFF; }
+  .expense-group-header.fixos .eg-icon { background:linear-gradient(135deg,#4A7DFF 0%,#2F5FE0 100%); }
+  .expense-group-header.variaveis .eg-icon { background:linear-gradient(135deg,#FF9558 0%,#E67E22 100%); }
+  .expense-group-header .eg-title { min-width:0; }
+  .expense-group-header .eg-title h3 { font-size:13px; font-weight:800; color:var(--text-dark); letter-spacing:-0.01em; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .expense-group-header .eg-title .eg-sub { font-size:10.5px; font-weight:500; color:var(--text-gray); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .expense-group-header .eg-total { font-size:13px; font-weight:900; font-variant-numeric:tabular-nums; flex-shrink:0; padding:5px 10px; border-radius:20px; background:rgba(255,255,255,0.75); }
+  .expense-group-header.fixos .eg-total { color:var(--blue-dark); }
+  .expense-group-header.variaveis .eg-total { color:var(--orange-dark); }
+  .expense-group .input-scroll { border-radius:0 0 var(--radius-sm) var(--radius-sm); max-height:260px; }
+
+  /* ============================================================
+     ABA 3 — FUTURO
+     ============================================================ */
+  .phase-title-box { border-radius:var(--radius-md); padding:22px 18px; text-align:center; margin-bottom:16px; color:#FFF; position:relative; overflow:hidden; box-shadow:var(--shadow-md); }
+  .phase-title-box.fase1 { background:linear-gradient(135deg,#4A7DFF 0%,#2F5FE0 100%); box-shadow:0 8px 22px rgba(74,125,255,0.32); }
+  .phase-title-box.fase2 { background:linear-gradient(135deg,#2ECC71 0%,#27AE60 100%); box-shadow:0 8px 22px rgba(46,204,113,0.32); }
+  .phase-title-box::after { content:''; position:absolute; top:-40px; right:-40px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,0.10); pointer-events:none; }
+  .phase-title-box .ptb-icon { font-size:36px; margin-bottom:10px; opacity:0.95; position:relative; z-index:1; }
+  .phase-title-box .ptb-title { font-size:15px; font-weight:900; letter-spacing:0.04em; text-transform:uppercase; line-height:1.3; position:relative; z-index:1; }
+  .phase-title-box .ptb-sub { font-size:12.5px; font-weight:500; opacity:0.94; margin-top:8px; line-height:1.45; position:relative; z-index:1; }
+
+  .patrimonio-card { background:linear-gradient(135deg,#4A7DFF 0%,#2F5FE0 100%); border-radius:var(--radius-md); padding:22px 18px; color:#FFF; margin-bottom:14px;
+    box-shadow:0 8px 24px rgba(74,125,255,0.32); position:relative; overflow:hidden; }
+  .patrimonio-card::after { content:''; position:absolute; bottom:-50px; right:-50px; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,0.10); pointer-events:none; }
+  .patrimonio-card .pat-label { font-size:11px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; opacity:0.95; margin-bottom:8px;
+    position:relative; z-index:1; display:flex; align-items:center; gap:8px; }
+  .patrimonio-card .pat-value { font-size:34px; font-weight:900; letter-spacing:-0.03em; line-height:1.05; font-variant-numeric:tabular-nums; margin-bottom:10px; position:relative; z-index:1; }
+  .patrimonio-card .pat-percent { display:inline-block; background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.30); border-radius:20px;
+    padding:5px 12px; font-size:12px; font-weight:800; letter-spacing:0.04em; margin-bottom:12px; position:relative; z-index:1; }
+  .patrimonio-card .pat-hint { font-size:12.5px; font-weight:500; opacity:0.95; line-height:1.5; position:relative; z-index:1; }
+  .patrimonio-card .pat-hint strong { font-weight:900; opacity:1; }
+
+  .obj-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-md); padding:18px 16px; margin-bottom:14px; box-shadow:var(--shadow-sm); }
+  .obj-card .oc-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .obj-card .oc-header .oc-icon { width:32px; height:32px; border-radius:10px; background:var(--purple-soft); color:var(--purple);
+    display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+  .obj-card .oc-header h3 { font-size:13.5px; font-weight:800; color:var(--text-dark); letter-spacing:-0.01em; }
+  .obj-card .oc-header .oc-hint { font-size:11px; font-weight:500; color:var(--text-gray); margin-top:1px; }
+  .obj-list { display:flex; flex-direction:column; gap:12px; }
+  .obj-item { background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px 14px; }
+  .obj-item .oi-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .obj-item .oi-name { font-size:13px; font-weight:800; color:var(--text-dark); display:flex; align-items:center; gap:6px; min-width:0; flex:1; }
+  .obj-item .oi-name span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .obj-item .oi-pct { font-size:12px; font-weight:800; color:var(--purple); font-variant-numeric:tabular-nums; flex-shrink:0; }
+  .obj-item .oi-bar { height:8px; border-radius:8px; background:rgba(138,92,246,0.14); overflow:hidden; margin-bottom:8px; }
+  .obj-item .oi-bar-fill { height:100%; border-radius:8px; background:linear-gradient(90deg,#8A5CF6 0%,#6A3FE0 100%); width:0%; transition:width 0.45s cubic-bezier(0.2,0.9,0.3,1); }
+  .obj-item .oi-bottom { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px; font-weight:600; color:var(--text-gray); }
+  .obj-item .oi-bottom .oi-parcela { color:var(--purple); font-weight:800; font-variant-numeric:tabular-nums; }
+  .obj-total { margin-top:14px; padding-top:12px; border-top:1px dashed var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .obj-total .ot-label { font-size:12px; font-weight:700; color:var(--text-dark); }
+  .obj-total .ot-value { font-size:16px; font-weight:900; color:var(--purple); font-variant-numeric:tabular-nums; }
+  .obj-empty { text-align:center; padding:18px 12px; color:var(--text-gray); font-size:12.5px; font-weight:500; }
+  .obj-empty i { display:block; font-size:22px; margin-bottom:6px; color:var(--text-light); }
+
+  /* ============================================================
+     CARD DE DISCIPLINA FINANCEIRA (Fase 2)
+     ============================================================ */
+  .disciplina-card {
+    background: linear-gradient(135deg, #FFF8E1 0%, #FFEFC2 100%);
+    border: 1.5px solid #F5D76E;
+    border-left: 5px solid #F5B800;
+    border-radius: var(--radius-md);
+    padding: 16px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 14px rgba(245, 184, 0, 0.14);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .disciplina-card::after {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: rgba(245, 184, 0, 0.10);
+    pointer-events: none;
+  }
+  .disciplina-card .dc-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: rgba(245, 184, 0, 0.22);
+    color: var(--yellow-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .disciplina-card .dc-body {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .disciplina-card .dc-title {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--yellow-dark);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .disciplina-card .dc-text {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #6B4E00;
+    line-height: 1.55;
+  }
+  .disciplina-card .dc-text strong {
+    font-weight: 900;
+    color: var(--yellow-dark);
+  }
+
+  .consist-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-md); padding:16px; margin-bottom:14px; box-shadow:var(--shadow-sm); }
+  .consist-card .cc-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .consist-card .cc-header .cc-icon { width:32px; height:32px; border-radius:10px; background:var(--teal-soft); color:var(--teal);
+    display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+  .consist-card .cc-header h3 { font-size:13.5px; font-weight:800; color:var(--text-dark); letter-spacing:-0.01em; }
+  .consist-card .cc-header .cc-hint { font-size:11px; font-weight:500; color:var(--text-gray); margin-top:1px; }
+  .consist-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px dashed var(--border); }
+  .consist-row:last-of-type { border-bottom:none; }
+  .consist-row .cr-label { font-size:12.5px; font-weight:600; color:var(--text-gray); display:flex; align-items:center; gap:8px; }
+  .consist-row .cr-label i { font-size:12px; width:16px; text-align:center; }
+  .consist-row .cr-value { font-size:13.5px; font-weight:800; color:var(--text-dark); font-variant-numeric:tabular-nums; }
+  .consist-total { margin-top:10px; padding-top:12px; border-top:2px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .consist-total .ct-label { font-size:13px; font-weight:900; color:var(--text-dark); letter-spacing:-0.01em; }
+  .consist-total .ct-value { font-size:18px; font-weight:900; color:var(--teal); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; }
+  .consist-total .ct-value.over { color:var(--red-dark); }
+
+  .alert-stress { background:var(--yellow-soft); border:1.5px solid var(--yellow); border-left:4px solid var(--yellow);
+    border-radius:12px; padding:12px 14px; margin-top:12px; display:flex; align-items:flex-start; gap:10px; }
+  .alert-stress i { color:var(--yellow-dark); font-size:16px; flex-shrink:0; margin-top:2px; }
+  .alert-stress .as-text { font-size:12px; font-weight:600; color:var(--yellow-dark); line-height:1.5; }
+  .alert-stress .as-text strong { font-weight:800; }
+
+  /* ============================================================
+     ACCORDION (sanfona) — FASE 2
+     ============================================================ */
+  .accordion {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s ease;
+  }
+  .accordion.open { border-color: var(--blue); box-shadow: 0 4px 14px rgba(74,125,255,0.10); }
+  .accordion-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 16px 16px; cursor: pointer; user-select: none;
+    background: transparent; border: none; width: 100%; font-family: inherit;
+    text-align: left; transition: background 0.15s ease;
+  }
+  .accordion-header:active { background: var(--surface-2); }
+  .accordion-header .ah-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .accordion-header .ah-icon {
+    width: 36px; height: 36px; border-radius: 11px;
+    background: var(--surface-2); color: var(--text-dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .accordion.open .accordion-header .ah-icon { background: var(--blue-soft); color: var(--blue-dark); }
+  .accordion-header .ah-title { font-size: 13.5px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.01em; line-height: 1.25; }
+  .accordion-header .ah-sub { font-size: 10.5px; font-weight: 500; color: var(--text-gray); margin-top: 2px; }
+  .accordion-header .ah-chevron { font-size: 13px; color: var(--text-gray); transition: transform 0.25s ease; flex-shrink: 0; }
+  .accordion.open .accordion-header .ah-chevron { transform: rotate(180deg); color: var(--blue-dark); }
+
+  .accordion-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+    background: var(--surface);
+  }
+  .accordion.open .accordion-body { max-height: 2400px; }
+  .accordion-body-inner { padding: 16px; border-top: 1px solid var(--border); }
+
+  .config-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-md); padding:16px; margin-bottom:14px; box-shadow:var(--shadow-sm); }
+  .config-card .cc-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .config-card .cc-header .cc-icon { width:32px; height:32px; border-radius:10px; background:var(--blue-soft); color:var(--blue-dark);
+    display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+  .config-card .cc-header h3 { font-size:13.5px; font-weight:800; color:var(--text-dark); letter-spacing:-0.01em; }
+  .config-card .cc-header .cc-hint { font-size:11px; font-weight:500; color:var(--text-gray); margin-top:1px; }
+
+  .field-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); min-height:56px; }
+  .field-row:last-child { border-bottom:none; }
+  .field-row .fr-label { flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--text-dark); line-height:1.3; }
+  .field-row .fr-label small { display:block; font-size:10.5px; font-weight:500; color:var(--text-gray); margin-top:2px; line-height:1.3; }
+  .field-row .fr-input { width:140px; min-height:44px; padding:10px 12px; border:1.5px solid var(--border); border-radius:12px; background:var(--surface);
+    font-family:'Inter',monospace; font-size:14.5px; font-weight:800; color:var(--text-dark); text-align:right; font-variant-numeric:tabular-nums;
+    transition:border-color 0.18s ease, box-shadow 0.18s ease; flex-shrink:0; }
+  .field-row .fr-input:focus { outline:none; border-color:var(--blue); background:#F5F8FF; box-shadow:0 0 0 3px rgba(74,125,255,0.12); }
+  .field-row .fr-input.money { color:var(--purple); }
+  .field-row .fr-input.money:focus { border-color:var(--purple); background:var(--purple-soft); box-shadow:0 0 0 3px rgba(138,92,246,0.14); }
+  .field-row .fr-input.full { width:100%; text-align:left; font-family:'Inter',sans-serif; font-size:13.5px; }
+
+  .meta-calc-box { background:linear-gradient(135deg,#F1EBFE 0%,#E4D9FC 100%); border:1.5px solid #DCC9FB; border-radius:14px; padding:14px; margin-top:14px; }
+  .meta-calc-box .mcb-label { font-size:10.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--purple); margin-bottom:6px; }
+  .meta-calc-box .mcb-value { font-size:24px; font-weight:900; color:var(--purple); font-variant-numeric:tabular-nums; letter-spacing:-0.02em; line-height:1.1; margin-bottom:4px; }
+  .meta-calc-box .mcb-detail { font-size:11.5px; font-weight:600; color:#6A3FE0; line-height:1.4; }
+
+  .progress-panel { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-md); padding:18px 16px; margin-bottom:14px; box-shadow:var(--shadow-sm); }
+  .progress-panel .pp-top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .progress-panel .pp-percent { font-size:28px; font-weight:900; color:var(--blue-dark); letter-spacing:-0.02em; font-variant-numeric:tabular-nums; line-height:1; }
+  .progress-panel .pp-status { font-size:11px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:var(--blue-dark); background:var(--blue-soft);
+    padding:6px 12px; border-radius:20px; white-space:nowrap; flex-shrink:0; }
+  .progress-panel .pp-bar { height:12px; border-radius:12px; background:var(--surface-2); overflow:hidden; border:1px solid var(--border); margin-bottom:12px; }
+  .progress-panel .pp-bar-fill { height:100%; border-radius:12px; width:0%; transition:width 0.6s cubic-bezier(0.2,0.9,0.3,1); background:linear-gradient(90deg,#4A7DFF 0%,#2F5FE0 100%); }
+  .progress-panel .pp-info { display:flex; align-items:baseline; justify-content:space-between; gap:10px; font-size:12px; font-weight:600; color:var(--text-gray); line-height:1.4; }
+  .progress-panel .pp-info strong { color:var(--text-dark); font-weight:800; font-variant-numeric:tabular-nums; }
+  .progress-panel .pp-message { margin-top:12px; padding:12px 14px; background:var(--blue-soft); border-radius:12px; font-size:12.5px; font-weight:600; color:var(--blue-dark); line-height:1.5; }
+  .progress-panel .pp-message strong { font-weight:800; }
+
+  .aporte-card { background:linear-gradient(135deg,#8A5CF6 0%,#6A3FE0 100%); border-radius:var(--radius-md); padding:18px 16px; color:#FFF; margin-bottom:14px;
+    box-shadow:0 8px 22px rgba(138,92,246,0.30); position:relative; overflow:hidden; }
+  .aporte-card::after { content:''; position:absolute; bottom:-50px; right:-50px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,0.10); pointer-events:none; }
+  .aporte-card .ac-label { font-size:11px; font-weight:800; letter-spacing:0.10em; text-transform:uppercase; opacity:0.95; margin-bottom:10px; position:relative; z-index:1; display:flex; align-items:center; gap:8px; }
+  .aporte-card .ac-input-wrap { background:rgba(255,255,255,0.16); border:1.5px solid rgba(255,255,255,0.28); border-radius:14px; padding:4px 14px;
+    display:flex; align-items:center; gap:8px; position:relative; z-index:1; transition:background 0.2s ease, border-color 0.2s ease; }
+  .aporte-card .ac-input-wrap:focus-within { background:rgba(255,255,255,0.24); border-color:rgba(255,255,255,0.55); }
+  .aporte-card .ac-input-wrap .ac-prefix { font-size:15px; font-weight:800; opacity:0.9; }
+  .aporte-card .ac-input-wrap input { flex:1; min-width:0; background:transparent; border:none; color:#FFF; font-family:'Inter',monospace; font-size:22px;
+    font-weight:900; text-align:right; padding:12px 0; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }
+  .aporte-card .ac-input-wrap input:focus { outline:none; }
+  .aporte-card .ac-input-wrap input::placeholder { color:rgba(255,255,255,0.5); }
+  .aporte-card .ac-hint { font-size:11.5px; font-weight:500; opacity:0.92; margin-top:10px; line-height:1.45; position:relative; z-index:1; }
+
+  .saldo-card { background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius-md); padding:16px; margin-bottom:14px; box-shadow:var(--shadow-sm); }
+  .saldo-card .sc-header { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .saldo-card .sc-header .sc-icon { width:32px; height:32px; border-radius:10px; background:var(--teal-soft); color:var(--teal);
+    display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+  .saldo-card .sc-header h3 { font-size:13px; font-weight:800; color:var(--text-dark); letter-spacing:-0.01em; }
+  .saldo-card .sc-header .sc-hint { font-size:10.5px; font-weight:500; color:var(--text-gray); margin-top:1px; }
+  .saldo-card .sc-input-wrap { display:flex; align-items:center; gap:6px; background:var(--surface-2); border:1.5px solid var(--border); border-radius:14px;
+    padding:4px 14px; transition:border-color 0.2s ease, background 0.2s ease; }
+  .saldo-card .sc-input-wrap:focus-within { border-color:var(--teal); background:var(--teal-soft); }
+  .saldo-card .sc-input-wrap .sc-prefix { font-size:14px; font-weight:800; color:var(--teal); }
+  .saldo-card .sc-input-wrap input { flex:1; min-width:0; background:transparent; border:none; color:var(--text-dark); font-family:'Inter',monospace;
+    font-size:20px; font-weight:900; text-align:right; padding:12px 0; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }
+  .saldo-card .sc-input-wrap input:focus { outline:none; }
+
+  .obj-editor { background:var(--surface-2); border:1px solid var(--border); border-radius:14px; padding:12px; margin-bottom:12px; }
+  .obj-editor:last-child { margin-bottom:0; }
+  .obj-editor .oe-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .obj-editor .oe-title { font-size:12px; font-weight:800; color:var(--text-dark); letter-spacing:0.02em; text-transform:uppercase; flex-shrink:0; }
+  .obj-editor .oe-parcela {
+    flex: 1;
+    text-align: right;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--purple);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+    margin-right: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .obj-editor .oe-parcela.done { color: var(--green-dark); }
+  .obj-editor .oe-del { background:var(--red-soft); border:none; color:var(--red-dark); width:28px; height:28px; border-radius:8px; cursor:pointer;
+    font-size:12px; display:flex; align-items:center; justify-content:center; transition:background 0.15s ease; flex-shrink:0; }
+  .obj-editor .oe-del:active { background:#F8D7D3; }
+  .obj-editor .oe-field { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; }
+  .obj-editor .oe-field label { font-size:12px; font-weight:600; color:var(--text-gray); flex:1; }
+  .obj-editor .oe-field input { width:130px; min-height:40px; padding:8px 10px; border:1.5px solid var(--border); border-radius:10px; background:#FFF;
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:700; color:var(--text-dark); text-align:right; }
+  .obj-editor .oe-field input:focus { outline:none; border-color:var(--purple); background:var(--purple-soft); box-shadow:0 0 0 3px rgba(138,92,246,0.12); }
+  .obj-editor .oe-field input.text { text-align:left; font-family:'Inter',sans-serif; }
+  .obj-editor .oe-empty { font-size:11.5px; font-weight:500; color:var(--text-gray); text-align:center; padding:14px 8px; font-style:italic; }
+
+  /* Cabeçalho do bloco Objetivos dentro do accordion */
+  .obj-block-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .obj-block-header .obh-icon {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: var(--purple-soft); color: var(--purple);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .obj-block-header .obh-text h3 {
+    font-size: 13.5px; font-weight: 800; color: var(--text-dark);
+    letter-spacing: -0.01em; line-height: 1.2;
+  }
+  .obj-block-header .obh-text .obh-hint {
+    font-size: 11px; font-weight: 500; color: var(--text-gray);
+    margin-top: 2px; line-height: 1.3;
+  }
+
+  .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:var(--nav-height); background:rgba(255,255,255,0.96);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--border);
+    display:flex; align-items:stretch; z-index:100; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -4px 20px rgba(20,30,50,0.06); }
+  .nav-btn { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; background:none; border:none;
+    font-family:inherit; cursor:pointer; color:var(--text-light); font-size:10.5px; font-weight:700; letter-spacing:0.02em;
+    transition:color 0.18s ease; position:relative; padding:6px 4px; user-select:none; }
+  .nav-btn i { font-size:19px; transition:transform 0.18s ease, color 0.18s ease; }
+  .nav-btn[data-tab="inicio"].active { color:var(--blue); }
+  .nav-btn[data-tab="inicio"].active i { color:var(--blue); transform:translateY(-1px) scale(1.10); }
+  .nav-btn[data-tab="inicio"].active::before { background:var(--blue); }
+  .nav-btn[data-tab="lancar"].active { color:var(--orange-dark); }
+  .nav-btn[data-tab="lancar"].active i { color:var(--orange); transform:translateY(-1px) scale(1.10); }
+  .nav-btn[data-tab="lancar"].active::before { background:var(--orange); }
+  .nav-btn[data-tab="futuro"].active { color:var(--purple); }
+  .nav-btn[data-tab="futuro"].active i { color:var(--purple); transform:translateY(-1px) scale(1.10); }
+  .nav-btn[data-tab="futuro"].active::before { background:var(--purple); }
+  .nav-btn.active::before { content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:34px; height:3px; border-radius:0 0 4px 4px; }
+  .nav-btn:active { opacity:0.7; }
+
+  .toast { position:fixed; left:50%; bottom:calc(var(--nav-height) + 20px); transform:translateX(-50%) translateY(20px); background:#1E2A3A; color:#FFF;
+    padding:12px 22px; border-radius:50px; font-size:13px; font-weight:700; box-shadow:var(--shadow-lg); opacity:0; pointer-events:none;
+    transition:opacity 0.25s ease, transform 0.25s ease; z-index:400; max-width:90vw; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast.success { background:var(--green-dark); }
+  .toast.error   { background:var(--red-dark); }
+
+  @media (max-width:360px) {
+    .app-header h1 { font-size:15px; }
+    .month-picker .mes-display .md-mes { font-size:14px; }
+    .month-picker .today-btn { padding:0 10px; font-size:10px; }
+    .summary-card .sc-value { font-size:20px; }
+    .free-money-box .fm-value { font-size:26px; }
+    .money-input { width:100px; font-size:14px; }
+    .name-input { font-size:12.5px; }
+    .savings-rate-card .sr-value { font-size:22px; }
+    .expense-group-header .eg-title h3 { font-size:12px; }
+    .expense-group-header .eg-total { font-size:12px; padding:4px 8px; }
+    .diag-row .dr-name { font-size:12px; }
+    .diag-row .dr-value { font-size:12px; }
+    .diag-row .dr-percent { font-size:11px; min-width:42px; }
+    .field-row .fr-input { width:120px; font-size:13.5px; }
+    .meta-calc-box .mcb-value { font-size:20px; }
+    .progress-panel .pp-percent { font-size:24px; }
+    .aporte-card .ac-input-wrap input { font-size:19px; }
+    .saldo-card .sc-input-wrap input { font-size:18px; }
+    .patrimonio-card .pat-value { font-size:28px; }
+    .obj-editor .oe-field input { width:110px; font-size:12px; }
+    .disciplina-card .dc-text { font-size:11.5px; }
+    .obj-editor .oe-parcela { font-size:11.5px; }                          
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-left">
+      <div class="logo-badge"><i class="fas fa-wallet"></i></div>
+      <div>
+        <h1>Planer Financeiro</h1>
+        <div class="subtitle">Se Pague Primeiro</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="month-picker">
+    <button class="arrow-btn" id="btnMesAnterior" aria-label="Mês anterior"><i class="fas fa-chevron-left"></i></button>
+    <div class="mes-display" id="mesDisplay">
+      <div class="md-mes" id="mesDisplayTexto">—</div>
+      <div class="md-status" id="mesDisplayStatus">—</div>
+    </div>
+    <button class="arrow-btn" id="btnMesProximo" aria-label="Próximo mês"><i class="fas fa-chevron-right"></i></button>
+    <button class="today-btn" id="btnMesHoje">Hoje</button>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <section class="tab-panel active" id="tab-inicio">
+    <div class="summary-grid">
+      <div class="summary-card green">
+        <div class="sc-info">
+          <div class="sc-label">Total de Pagamentos</div>
+          <div class="sc-value" id="resumoPagamentos">R$ 0,00</div>
+        </div>
+        <div class="sc-icon"><i class="fas fa-arrow-down"></i></div>
+      </div>
+      <div class="summary-card red">
+        <div class="sc-info">
+          <div class="sc-label">Total de Despesas</div>
+          <div class="sc-value" id="resumoDespesas">R$ 0,00</div>
+        </div>
+        <div class="sc-icon"><i class="fas fa-arrow-up"></i></div>
+      </div>
+    </div>
+
+    <div class="free-money-box">
+      <div class="fm-label">💰 Sobra Real Final</div>
+      <div class="fm-value" id="resumoSobraReal">R$ 0,00</div>
+      <div class="fm-desc">Dinheiro livre após o aporte do futuro e todas as contas</div>
+    </div>
+
+    <div class="savings-rate-card">
+      <div class="sr-top">
+        <div class="sr-label"><i class="fas fa-piggy-bank"></i> Investimento Mensal</div>
+        <div class="sr-value" id="savingsRateValue">0%</div>
+      </div>
+      <div class="sr-bar"><div class="sr-bar-fill" id="savingsRateBar"></div></div>
+      <div class="sr-desc" id="savingsRateDesc">Soma das porcentagens retidas para o seu futuro.</div>
+    </div>
+
+    <button class="btn btn-success" id="btnSalvarMes">
+      <i class="fas fa-save"></i> SALVAR MÊS NO HISTÓRICO
+    </button>
+
+    <div class="card" style="margin-top:16px;">
+      <div class="card-header">
+        <div class="icon-box teal"><i class="fas fa-chart-simple"></i></div>
+        <div>
+          <h2>Diagnóstico do Mês</h2>
+          <div class="hint">Para onde o seu dinheiro está indo</div>
+        </div>
+      </div>
+      <div class="diag-panel" id="diagPanel">
+        <div class="diag-empty"><i class="fas fa-chart-pie"></i> Lance seus valores para ver o diagnóstico</div>
+      </div>
+      <div class="diag-legend" id="diagLegend"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="icon-box blue"><i class="fas fa-calendar-alt"></i></div>
+        <div>
+          <h2>Histórico Mensal</h2>
+          <div class="hint">Toque em um mês para carregá-lo</div>
+        </div>
+      </div>
+      <div class="history-scroll">
+        <table>
+          <thead>
+            <tr><th>Mês</th><th>Pagam.</th><th>Despesas</th><th>Aporte</th><th>Sobra Real</th></tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="5"><div class="empty-history"><i class="fas fa-inbox"></i> Nenhum mês salvo ainda</div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btnExportar"><i class="fas fa-download"></i> Exportar</button>
+        <button class="btn btn-ghost" id="btnImportar"><i class="fas fa-upload"></i> Importar</button>
+      </div>
+      <button class="btn btn-ghost danger" id="btnLimparHistorico" style="margin-top:8px;">
+        <i class="fas fa-trash-alt"></i> Limpar Histórico
+      </button>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-lancar">
+    <div class="card">
+      <div class="card-header">
+        <div class="icon-box green"><i class="fas fa-arrow-down"></i></div>
+        <div><h2>Pagamentos do Mês</h2><div class="hint">Entradas e recebimentos</div></div>
+      </div>
+      <div class="input-scroll">
+        <div class="input-row">
+          <input type="text" class="name-input" id="pag-nome-0" value="Salário / Renda Principal" placeholder="Nome do pagamento">
+          <input type="text" inputmode="numeric" class="money-input income" id="pag-valor-0" value="0,00">
+        </div>
+        <div class="input-row">
+          <input type="text" class="name-input" id="pag-nome-1" value="Renda Extra" placeholder="Nome do pagamento">
+          <input type="text" inputmode="numeric" class="money-input income" id="pag-valor-1" value="0,00">
+        </div>
+        <div class="input-row">
+          <input type="text" class="name-input" id="pag-nome-2" value="Outros Recebimentos" placeholder="Nome do pagamento">
+          <input type="text" inputmode="numeric" class="money-input income" id="pag-valor-2" value="0,00">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="icon-box blue"><i class="fas fa-house-chimney"></i></div>
+        <div><h2>Custos Fixos</h2><div class="hint">18 linhas — despesas recorrentes</div></div>
+      </div>
+      <div class="expense-group">
+        <div class="expense-group-header fixos">
+          <div class="eg-left">
+            <div class="eg-icon"><i class="fas fa-lock"></i></div>
+            <div class="eg-title"><h3>Custos Fixos</h3><div class="eg-sub">Moradia, contas, saúde e afins</div></div>
+          </div>
+          <div class="eg-total" id="totalFixos">R$ 0,00</div>
+        </div>
+        <div class="input-scroll" id="despesasFixasScroll"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="icon-box orange"><i class="fas fa-basket-shopping"></i></div>
+        <div><h2>Custos Variáveis</h2><div class="hint">15 linhas — lazer e variados</div></div>
+      </div>
+      <div class="expense-group">
+        <div class="expense-group-header variaveis">
+          <div class="eg-left">
+            <div class="eg-icon"><i class="fas fa-arrows-rotate"></i></div>
+            <div class="eg-title"><h3>Custos Variáveis</h3><div class="eg-sub">Lazer, extras e outras despesas</div></div>
+          </div>
+          <div class="eg-total" id="totalVariaveis">R$ 0,00</div>
+        </div>
+        <div class="input-scroll" id="despesasVariaveisScroll"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="tab-futuro">
+    <div id="futuroConteudo"></div>
+  </section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="inicio"><i class="fas fa-chart-pie"></i><span>Início</span></button>
+  <button class="nav-btn" data-tab="lancar"><i class="fas fa-pen-to-square"></i><span>Lançar</span></button>
+  <button class="nav-btn" data-tab="futuro"><i class="fas fa-piggy-bank"></i><span>Futuro</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   PLANER FINANCEIRO PESSOAL — v18
+   ============================================================
+   NOVIDADE DESTA VERSÃO:
+   Indicador dinâmico de parcela mensal no cabeçalho de cada
+   bloco de objetivo (dentro do accordion da Fase 2):
+     "R$ [Valor] / Mês"  →  (valorAlvo - valorGuardado) / prazoMeses
+   Atualizado em TEMPO REAL a cada digitação nos campos
+   Valor Alvo, Já guardado ou Prazo.
+
+   Preservado integralmente:
+   - Botão de lixeira de cada objetivo
+   - Campo de Esforço Mensal para Patrimônio (%)
+   - Todos os demais inputs e lógicas (histórico, lançamentos,
+     import/export, persistência, validador de estresse, etc.)
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  var STORAGE_MESES = 'planer_v14_meses';
+  var STORAGE_MES_ATUAL = 'planer_v14_mes_atual';
+  var STORAGE_GLOBAL = 'planer_v14_global';
+
+  var NOMES_MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var NOMES_MESES_CURTOS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+  var DESPESAS_FIXAS_PADRAO = [
+    'Convênio médico','Energia elétrica','Água / Saneamento','Internet / TV',
+    'Celular / Plano','Aluguel / Casa','Mercado / Feira','Farmácia / Saúde',
+    'Combustível / Uber','Lazer / Delivery','Cartão de Crédito','Assinaturas / App',
+    'IPTU / Condomínio','Seguro Residencial','Seguro Automotivo','Escola / Faculdade',
+    'Plano Odontológico','Academia / Bem-estar'
+  ];
+
+  var DESPESAS_VARIAVEIS_PADRAO = [
+    'Outra despesa 1','Outra despesa 2','Outra despesa 3','Outra despesa 4',
+    'Outra despesa 5','Outra despesa 6','Outra despesa 7','Outra despesa 8',
+    'Outra despesa 9','Outra despesa 10','Vestuário / Compras','Presentes / Doações',
+    'Manutenção / Reparos','Pet / Animais','Viagens / Passeios'
+  ];
+
+  var DESPESAS_PADRAO = DESPESAS_FIXAS_PADRAO.concat(DESPESAS_VARIAVEIS_PADRAO);
+  var PAGAMENTOS_PADRAO = ['Salário / Renda Principal','Renda Extra','Outros Recebimentos'];
+
+  var QTD_PAGAMENTOS = 3;
+  var QTD_FIXAS = 18;
+  var QTD_VARIAVEIS = 15;
+  var QTD_DESPESAS = QTD_FIXAS + QTD_VARIAVEIS;
+  var MAX_OBJETIVOS = 4;
+
+  var CUSTO_ESSENCIAL_PADRAO = 352490;
+  var MESES_PROTECAO_PADRAO = 12;
+  var PERCENT_ESFORCO_PADRAO = 20;
+
+  var mesAtual = { ano: 0, mes: 0 };
+  var meses = {};
+  var state = null;
+
+  var configGlobal = {
+    custoEssencial: CUSTO_ESSENCIAL_PADRAO,
+    mesesProtecao: MESES_PROTECAO_PADRAO,
+    percentEsforco: PERCENT_ESFORCO_PADRAO,
+    saldoReserva: 0,
+    objetivos: []
+  };
+
+  var sanfonaAberta = false;
+
+  /* ------------------------------------------------------------
+     UTILITÁRIOS
+     ------------------------------------------------------------ */
+  function $(id) { return document.getElementById(id); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function chaveDe(ano, mes) { return ano + '-' + pad2(mes + 1); }
+  function chaveAtual() { return chaveDe(mesAtual.ano, mesAtual.mes); }
+  function nomeMesCompleto(ano, mes) { return NOMES_MESES[mes] + ' / ' + ano; }
+
+  function centsToDisplay(cents) {
+    var abs = Math.abs(cents);
+    var reais = Math.floor(abs / 100);
+    var centavos = abs % 100;
+    var sinal = cents < 0 ? '-' : '';
+    return sinal + reais.toLocaleString('pt-BR') + ',' + String(centavos).padStart(2, '0');
+  }
+
+  function formatBRL(cents) { return 'R$ ' + centsToDisplay(cents); }
+
+  function showToast(msg, type) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast' + (type ? ' ' + type : '');
+    void el.offsetWidth;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  function normalizarValor(v) {
+    var n = Number(v);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.round(n);
+  }
+
+  function normalizarInteiro(v, padrao, min, max) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) n = padrao;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return n;
+  }
+
+  /* ------------------------------------------------------------
+     MÁSCARA
+     ------------------------------------------------------------ */
+  function aplicarMascara(input) {
+    var digitos = input.value.replace(/\D/g, '');
+    digitos = digitos.replace(/^0+/, '');
+    if (digitos === '') digitos = '0';
+    if (digitos.length > 12) digitos = digitos.slice(-12);
+    var centavos = parseInt(digitos, 10);
+    if (isNaN(centavos)) centavos = 0;
+    var reais = Math.floor(centavos / 100);
+    var resto = centavos % 100;
+    input.value = reais.toLocaleString('pt-BR') + ',' + String(resto).padStart(2, '0');
+    var len = input.value.length;
+    try { input.setSelectionRange(len, len); } catch (e) {}
+    return centavos;
+  }
+
+  function setInputValor(input, cents) {
+    if (!input) return;
+    var reais = Math.floor(Math.abs(cents) / 100);
+    var resto = Math.abs(cents) % 100;
+    input.value = reais.toLocaleString('pt-BR') + ',' + String(resto).padStart(2, '0');
+  }
+
+  function configurarCampoMoedaLivre(input, getValorCentavos, setValorCentavos, onUpdate) {
+    if (!input || input._boundLivre) return;
+    input._boundLivre = true;
+
+    input.addEventListener('focus', function () {
+      var centavos = getValorCentavos();
+      this.value = centavos > 0 ? String(centavos) : '';
+      var len = this.value.length;
+      try { this.setSelectionRange(len, len); } catch (e) {}
+    });
+
+    input.addEventListener('keydown', function (e) {
+      var allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','Home','End'];
+      if (allowed.indexOf(e.key) !== -1) return;
+      if ((e.ctrlKey || e.metaKey) && ['a','c','v','x'].indexOf(e.key.toLowerCase()) !== -1) return;
+      if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+    });
+
+    input.addEventListener('input', function () {
+      var digitos = this.value.replace(/\D/g, '');
+      if (digitos.length > 12) digitos = digitos.slice(-12);
+      if (this.value !== digitos) this.value = digitos;
+
+      var centavos = parseInt(digitos, 10);
+      if (isNaN(centavos)) centavos = 0;
+      setValorCentavos(centavos);
+      if (typeof onUpdate === 'function') onUpdate();
+    });
+
+    input.addEventListener('blur', function () {
+      var digitos = this.value.replace(/\D/g, '');
+      var centavos = parseInt(digitos, 10);
+      if (isNaN(centavos)) centavos = 0;
+      setValorCentavos(centavos);
+      this.value = centavos > 0 ? centsToDisplay(centavos) : '0,00';
+      if (typeof onUpdate === 'function') onUpdate();
+    });
+  }
+
+  function configurarCampoInteiro(input, getValor, setValor, min, max, onUpdate) {
+    if (!input || input._boundInt) return;
+    input._boundInt = true;
+
+    input.addEventListener('keydown', function (e) {
+      var allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','Home','End'];
+      if (allowed.indexOf(e.key) !== -1) return;
+      if ((e.ctrlKey || e.metaKey) && ['a','c','v','x'].indexOf(e.key.toLowerCase()) !== -1) return;
+      if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+    });
+
+    input.addEventListener('focus', function () { this.select(); });
+
+    input.addEventListener('input', function () {
+      var v = this.value.replace(/\D/g, '');
+      if (v === '') { setValor(min); if (onUpdate) onUpdate(); return; }
+      var n = parseInt(v, 10);
+      if (isNaN(n)) n = min;
+      if (n > max) n = max;
+      setValor(n);
+      if (onUpdate) onUpdate();
+    });
+
+    input.addEventListener('blur', function () {
+      var v = this.value.replace(/\D/g, '');
+      var n = parseInt(v, 10);
+      if (isNaN(n) || n < min) n = min;
+      if (n > max) n = max;
+      this.value = n;
+      setValor(n);
+      if (onUpdate) onUpdate();
+    });
+  }
+
+  /* ------------------------------------------------------------
+     NORMALIZAÇÃO
+     ------------------------------------------------------------ */
+  function normalizarPagamentos(lista) {
+    var out = [];
+    if (Array.isArray(lista)) {
+      for (var i = 0; i < lista.length && out.length < QTD_PAGAMENTOS; i++) {
+        var p = lista[i];
+        var nome = (p && typeof p.nome === 'string' && p.nome.length > 0)
+          ? p.nome : (PAGAMENTOS_PADRAO[out.length] || 'Pagamento ' + (out.length + 1));
+        out.push({ nome: nome, valor: normalizarValor(p && p.valor) });
+      }
+    }
+    while (out.length < QTD_PAGAMENTOS) {
+      var idxP = out.length;
+      out.push({ nome: PAGAMENTOS_PADRAO[idxP] || 'Pagamento ' + (idxP + 1), valor: 0 });
+    }
+    return out;
+  }
+
+  function normalizarDespesas(lista) {
+    var out = [];
+    if (Array.isArray(lista)) {
+      for (var i = 0; i < lista.length && out.length < QTD_DESPESAS; i++) {
+        var d = lista[i];
+        var nome = (d && typeof d.nome === 'string' && d.nome.length > 0)
+          ? d.nome : (DESPESAS_PADRAO[out.length] || 'Outra despesa ' + (out.length + 1));
+        out.push({ nome: nome, valor: normalizarValor(d && d.valor) });
+      }
+    }
+    while (out.length < QTD_DESPESAS) {
+      var idxD = out.length;
+      out.push({ nome: DESPESAS_PADRAO[idxD] || 'Outra despesa ' + (idxD + 1), valor: 0 });
+    }
+    return out;
+  }
+
+  function normalizarObjetivo(o) {
+    if (!o || typeof o !== 'object') return null;
+    var nome = (typeof o.nome === 'string' && o.nome.trim().length > 0) ? o.nome.trim() : 'Meu objetivo';
+    var valorAlvo = normalizarValor(o.valorAlvo);
+    var valorGuardado = normalizarValor(o.valorGuardado);
+    if (valorGuardado > valorAlvo) valorGuardado = valorAlvo;
+    var prazoMeses = normalizarInteiro(o.prazoMeses, 1, 1, 360);
+    return { nome: nome, valorAlvo: valorAlvo, valorGuardado: valorGuardado, prazoMeses: prazoMeses };
+  }
+
+  function normalizarObjetivos(lista) {
+    var out = [];
+    if (Array.isArray(lista)) {
+      for (var i = 0; i < lista.length && out.length < MAX_OBJETIVOS; i++) {
+        var o = normalizarObjetivo(lista[i]);
+        if (o) out.push(o);
+      }
+    }
+    return out;
+  }
+
+  function criarMesVazio() {
+    return {
+      pagamentos: PAGAMENTOS_PADRAO.map(function (nome) { return { nome: nome, valor: 0 }; }),
+      despesas: DESPESAS_PADRAO.map(function (nome) { return { nome: nome, valor: 0 }; }),
+      aporte: 0,
+      aporteObjetivos: 0,
+      saldoReservaSnapshot: 0
+    };
+  }
+
+  function normalizarMes(parsed) {
+    if (!parsed || typeof parsed !== 'object') return criarMesVazio();
+    return {
+      pagamentos: normalizarPagamentos(parsed.pagamentos),
+      despesas: normalizarDespesas(parsed.despesas),
+      aporte: normalizarValor(parsed.aporte),
+      aporteObjetivos: normalizarValor(parsed.aporteObjetivos),
+      saldoReservaSnapshot: normalizarValor(parsed.saldoReservaSnapshot || parsed.saldoReserva)
+    };
+  }
+
+  function normalizarSnapshot(parsed) {
+    if (!parsed || typeof parsed !== 'object') return null;
+    var base = normalizarMes(parsed);
+    base.timestamp = (typeof parsed.timestamp === 'string' && parsed.timestamp.length > 0)
+      ? parsed.timestamp : new Date().toISOString();
+    return base;
+  }
+
+  /* ------------------------------------------------------------
+     CÁLCULOS
+     ------------------------------------------------------------ */
+  function totalPagamentos() {
+    return state.pagamentos.reduce(function (acc, p) { return acc + p.valor; }, 0);
+  }
+
+  function totalDespesas() {
+    return state.despesas.reduce(function (acc, d) { return acc + d.valor; }, 0);
+  }
+
+  function totalCustosFixos() {
+    var soma = 0;
+    for (var i = 0; i < QTD_FIXAS; i++) soma += state.despesas[i].valor;
+    return soma;
+  }
+
+  function totalCustosVariaveis() {
+    var soma = 0;
+    for (var i = QTD_FIXAS; i < QTD_DESPESAS; i++) soma += state.despesas[i].valor;
+    return soma;
+  }
+
+  function saldoReservaAtual() { return configGlobal.saldoReserva; }
+
+  function metaReserva() { return configGlobal.custoEssencial * configGlobal.mesesProtecao; }
+
+  function faseAtual() {
+    var meta = metaReserva();
+    if (meta <= 0) return 1;
+    return saldoReservaAtual() >= meta ? 2 : 1;
+  }
+
+  function faltaParaMeta() {
+    var falta = metaReserva() - saldoReservaAtual();
+    return falta < 0 ? 0 : falta;
+  }
+
+  function percentualConclusao() {
+    var meta = metaReserva();
+    if (meta <= 0) return 0;
+    var pct = (saldoReservaAtual() / meta) * 100;
+    if (!isFinite(pct)) return 0;
+    if (pct > 100) return 100;
+    if (pct < 0) return 0;
+    return pct;
+  }
+
+  function aporteAutomaticoPatrimonio() {
+    var totalPag = totalPagamentos();
+    if (totalPag <= 0) return 0;
+    return Math.round(totalPag * configGlobal.percentEsforco / 100);
+  }
+
+  function patrimonioAcumulado() {
+    var total = saldoReservaAtual();
+    Object.keys(meses).forEach(function (chave) {
+      var m = meses[chave];
+      if (m && typeof m.aporte === 'number') total += m.aporte;
+    });
+    return total;
+  }
+
+  /**
+   * Parcela mensal de um objetivo:
+   *   (valorAlvo - valorGuardado) / prazoMeses   [sem juros]
+   * Retorna em centavos (arredondado).
+   */
+  function parcelaObjetivo(o) {
+    if (!o || o.prazoMeses <= 0) return 0;
+    var restante = o.valorAlvo - o.valorGuardado;
+    if (restante <= 0) return 0;
+    return Math.round(restante / o.prazoMeses);
+  }
+
+  function totalParcelasObjetivos() {
+    return configGlobal.objetivos.reduce(function (acc, o) {
+      return acc + parcelaObjetivo(o);
+    }, 0);
+  }
+
+  function percentualObjetivo(o) {
+    if (!o || o.valorAlvo <= 0) return 0;
+    var pct = (o.valorGuardado / o.valorAlvo) * 100;
+    if (!isFinite(pct)) return 0;
+    if (pct > 100) return 100;
+    if (pct < 0) return 0;
+    return pct;
+  }
+
+  function sobraRealFinal() {
+    return totalPagamentos() - state.aporte - state.aporteObjetivos - totalDespesas();
+  }
+
+  function totalDestinadoAoFuturo() {
+    return state.aporte + state.aporteObjetivos;
+  }
+
+  function taxaPoupanca() {
+    var totalPag = totalPagamentos();
+    if (totalPag <= 0) return 0;
+    var pct = (totalDestinadoAoFuturo() / totalPag) * 100;
+    if (!isFinite(pct) || pct < 0) return 0;
+    return pct > 100 ? 100 : pct;
+  }
+
+  /* ------------------------------------------------------------
+     PERSISTÊNCIA
+     ------------------------------------------------------------ */
+  function salvarTudo() {
+    try {
+      localStorage.setItem(STORAGE_MESES, JSON.stringify(meses));
+      localStorage.setItem(STORAGE_MES_ATUAL, JSON.stringify(mesAtual));
+      localStorage.setItem(STORAGE_GLOBAL, JSON.stringify(configGlobal));
+    } catch (e) {}
+  }
+
+  function salvarStateNoMesAtual() {
+    var chave = chaveAtual();
+    var copia = {
+      pagamentos: state.pagamentos.map(function (p) { return { nome: p.nome, valor: p.valor }; }),
+      despesas: state.despesas.map(function (d) { return { nome: d.nome, valor: d.valor }; }),
+      aporte: state.aporte,
+      aporteObjetivos: state.aporteObjetivos,
+      saldoReservaSnapshot: configGlobal.saldoReserva
+    };
+    var anterior = meses[chave];
+    copia.timestamp = (anterior && typeof anterior.timestamp === 'string')
+      ? anterior.timestamp : new Date().toISOString();
+    meses[chave] = copia;
+    salvarTudo();
+  }
+
+  function carregarTudo() {
+    try {
+      var rawG = localStorage.getItem(STORAGE_GLOBAL);
+      if (rawG) {
+        var pg = JSON.parse(rawG);
+        if (pg && typeof pg === 'object') {
+          configGlobal.custoEssencial = normalizarValor(pg.custoEssencial);
+          if (configGlobal.custoEssencial <= 0) configGlobal.custoEssencial = CUSTO_ESSENCIAL_PADRAO;
+          configGlobal.mesesProtecao = normalizarInteiro(pg.mesesProtecao, MESES_PROTECAO_PADRAO, 1, 120);
+          configGlobal.percentEsforco = normalizarInteiro(pg.percentEsforco, PERCENT_ESFORCO_PADRAO, 0, 100);
+          configGlobal.saldoReserva = normalizarValor(pg.saldoReserva);
+          configGlobal.objetivos = normalizarObjetivos(pg.objetivos);
+        }
+      }
+    } catch (e) {}
+
+    try {
+      var raw = localStorage.getItem(STORAGE_MESES);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          var limpos = {};
+          Object.keys(parsed).forEach(function (k) {
+            var s = normalizarSnapshot(parsed[k]);
+            if (s) limpos[k] = s;
+          });
+          meses = limpos;
+        }
+      }
+    } catch (e) { meses = {}; }
+
+    var temAtual = false;
+    try {
+      var rawA = localStorage.getItem(STORAGE_MES_ATUAL);
+      if (rawA) {
+        var pA = JSON.parse(rawA);
+        if (pA && typeof pA.ano === 'number' && typeof pA.mes === 'number' && pA.mes >= 0 && pA.mes <= 11) {
+          mesAtual = { ano: pA.ano, mes: pA.mes };
+          temAtual = true;
+        }
+      }
+    } catch (e) {}
+
+    if (!temAtual) {
+      var hoje = new Date();
+      mesAtual = { ano: hoje.getFullYear(), mes: hoje.getMonth() };
+    }
+  }
+
+  /* ------------------------------------------------------------
+     CARREGAMENTO DO MÊS
+     ------------------------------------------------------------ */
+  function carregarMesNaTela(ano, mes) {
+    mesAtual = { ano: ano, mes: mes };
+    var chave = chaveAtual();
+
+    if (meses[chave]) {
+      state = normalizarMes(meses[chave]);
+      if (typeof meses[chave].timestamp === 'string') {
+        state.timestamp = meses[chave].timestamp;
+      }
+    } else {
+      state = criarMesVazio();
+    }
+
+    if (faseAtual() === 2) {
+      state.aporte = aporteAutomaticoPatrimonio();
+      state.aporteObjetivos = totalParcelasObjetivos();
+    }
+
+    salvarTudo();
+  }
+
+  /* ------------------------------------------------------------
+     HEADER
+     ------------------------------------------------------------ */
+  function atualizarHeaderMes() {
+    var chave = chaveAtual();
+    var salvo = !!meses[chave];
+    $('mesDisplayTexto').textContent = nomeMesCompleto(mesAtual.ano, mesAtual.mes);
+    var statusEl = $('mesDisplayStatus');
+    if (salvo) {
+      statusEl.textContent = '✓ Salvo no histórico';
+      statusEl.className = 'md-status salvo';
+    } else {
+      statusEl.textContent = 'Em edição';
+      statusEl.className = 'md-status';
+    }
+  }
+
+  /* ------------------------------------------------------------
+     RENDER — PAGAMENTOS
+     ------------------------------------------------------------ */
+  function renderPagamentos() {
+    for (var i = 0; i < QTD_PAGAMENTOS; i++) {
+      (function (idx) {
+        var nomeInput = $('pag-nome-' + idx);
+        var valorInput = $('pag-valor-' + idx);
+        if (!nomeInput || !valorInput) return;
+
+        nomeInput.value = state.pagamentos[idx].nome;
+        setInputValor(valorInput, state.pagamentos[idx].valor);
+
+        if (nomeInput._bound) return;
+        nomeInput._bound = true;
+        valorInput._bound = true;
+
+        nomeInput.addEventListener('input', function () {
+          state.pagamentos[idx].nome = this.value;
+          salvarStateNoMesAtual();
+          atualizarHeaderMes();
+        });
+
+        valorInput.addEventListener('keydown', function (e) {
+          var allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','Home','End'];
+          if (allowed.indexOf(e.key) !== -1) return;
+          if ((e.ctrlKey || e.metaKey) && ['a','c','v','x'].indexOf(e.key.toLowerCase()) !== -1) return;
+          if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+        });
+
+        valorInput.addEventListener('input', function () {
+          var cents = aplicarMascara(this);
+          state.pagamentos[idx].valor = cents;
+          if (faseAtual() === 2) {
+            state.aporte = aporteAutomaticoPatrimonio();
+            state.aporteObjetivos = totalParcelasObjetivos();
+          }
+          salvarStateNoMesAtual();
+          atualizarResumo();
+          atualizarTaxaPoupanca();
+          atualizarDiagnostico();
+          atualizarHeaderMes();
+          atualizarFuturoSeVisivel();
+        });
+
+        valorInput.addEventListener('focus', function () { this.select(); });
+
+        valorInput.addEventListener('blur', function () {
+          if (this.value === '' || this.value === '0' || this.value === ',') {
+            this.value = '0,00';
+            state.pagamentos[idx].valor = 0;
+            if (faseAtual() === 2) {
+              state.aporte = aporteAutomaticoPatrimonio();
+              state.aporteObjetivos = totalParcelasObjetivos();
+            }
+            salvarStateNoMesAtual();
+            atualizarResumo();
+            atualizarTaxaPoupanca();
+            atualizarDiagnostico();
+            atualizarFuturoSeVisivel();
+          }
+        });
+      })(i);
+    }
+  }
+
+  /* ------------------------------------------------------------
+     RENDER — DESPESAS
+     ------------------------------------------------------------ */
+  function criarLinhaDespesa(item, index) {
+    var row = document.createElement('div');
+    row.className = 'input-row';
+
+    var nomeInput = document.createElement('input');
+    nomeInput.type = 'text';
+    nomeInput.className = 'name-input';
+    nomeInput.value = item.nome;
+    nomeInput.placeholder = 'Nome da despesa';
+
+    var valorInput = document.createElement('input');
+    valorInput.type = 'text';
+    valorInput.inputMode = 'numeric';
+    valorInput.className = 'money-input expense';
+    valorInput.value = centsToDisplay(item.valor);
+
+    nomeInput.addEventListener('input', function () {
+      state.despesas[index].nome = this.value;
+      salvarStateNoMesAtual();
+      atualizarHeaderMes();
+    });
+
+    valorInput.addEventListener('keydown', function (e) {
+      var allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','Home','End'];
+      if (allowed.indexOf(e.key) !== -1) return;
+      if ((e.ctrlKey || e.metaKey) && ['a','c','v','x'].indexOf(e.key.toLowerCase()) !== -1) return;
+      if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+    });
+
+    valorInput.addEventListener('input', function () {
+      var cents = aplicarMascara(this);
+      state.despesas[index].valor = cents;
+      salvarStateNoMesAtual();
+      atualizarResumo();
+      atualizarHeaderMes();
+      atualizarTotaisGrupos();
+      atualizarDiagnostico();
+      atualizarFuturoSeVisivel();
+    });
+
+    valorInput.addEventListener('focus', function () { this.select(); });
+
+    valorInput.addEventListener('blur', function () {
+      if (this.value === '' || this.value === '0' || this.value === ',') {
+        this.value = '0,00';
+        state.despesas[index].valor = 0;
+        salvarStateNoMesAtual();
+        atualizarResumo();
+        atualizarTotaisGrupos();
+        atualizarDiagnostico();
+        atualizarFuturoSeVisivel();
+      }
+    });
+
+    row.appendChild(nomeInput);
+    row.appendChild(valorInput);
+    return row;
+  }
+
+  function renderDespesas() {
+    var containerFixas = $('despesasFixasScroll');
+    var containerVariaveis = $('despesasVariaveisScroll');
+    containerFixas.innerHTML = '';
+    containerVariaveis.innerHTML = '';
+
+    for (var i = 0; i < QTD_FIXAS; i++) {
+      containerFixas.appendChild(criarLinhaDespesa(state.despesas[i], i));
+    }
+    for (var j = QTD_FIXAS; j < QTD_DESPESAS; j++) {
+      containerVariaveis.appendChild(criarLinhaDespesa(state.despesas[j], j));
+    }
+    atualizarTotaisGrupos();
+  }
+
+  function atualizarTotaisGrupos() {
+    var elF = $('totalFixos');
+    var elV = $('totalVariaveis');
+    if (elF) elF.textContent = formatBRL(totalCustosFixos());
+    if (elV) elV.textContent = formatBRL(totalCustosVariaveis());
+  }
+
+  /* ------------------------------------------------------------
+     RESUMO
+     ------------------------------------------------------------ */
+  function atualizarResumo() {
+    $('resumoPagamentos').textContent = formatBRL(totalPagamentos());
+    $('resumoDespesas').textContent = formatBRL(totalDespesas());
+    $('resumoSobraReal').textContent = formatBRL(sobraRealFinal());
+  }
+
+  function atualizarTaxaPoupanca() {
+    var taxa = taxaPoupanca();
+    var elValor = $('savingsRateValue');
+    var elBarra = $('savingsRateBar');
+    var elDesc = $('savingsRateDesc');
+    if (!elValor || !elBarra || !elDesc) return;
+
+    elValor.textContent = taxa.toFixed(1).replace('.', ',') + '%';
+    elBarra.style.width = Math.min(taxa, 100) + '%';
+
+    var msg = '';
+    var totalFuturo = totalDestinadoAoFuturo();
+    if (totalPagamentos() <= 0) {
+      msg = 'Lance seus pagamentos para calcular a taxa de retenção.';
+    } else if (totalFuturo <= 0) {
+      msg = 'Você ainda não definiu um aporte para este mês. Vá em Futuro.';
+    } else if (taxa < 5) {
+      msg = 'Aporte inicial. Tente subir aos poucos para acelerar sua reserva.';
+    } else if (taxa < 15) {
+      msg = 'Bom ritmo! Você está construindo seu futuro com consistência.';
+    } else if (taxa < 30) {
+      msg = 'Excelente! Seu aporte está acima da média.';
+    } else {
+      msg = 'Extraordinário! Você está priorizando o seu futuro de verdade.';
+    }
+    elDesc.textContent = msg;
+  }
+
+  /* ------------------------------------------------------------
+     DIAGNÓSTICO
+     ------------------------------------------------------------ */
+  function atualizarDiagnostico() {
+    var painel = $('diagPanel');
+    var legenda = $('diagLegend');
+    if (!painel || !legenda) return;
+
+    var totalPag = totalPagamentos();
+    if (totalPag <= 0) {
+      painel.innerHTML =
+        '<div class="diag-empty"><i class="fas fa-chart-pie"></i>Lance seus valores para ver o diagnóstico</div>';
+      legenda.innerHTML = '';
+      return;
+    }
+
+    var fixos = totalCustosFixos();
+    var variaveis = totalCustosVariaveis();
+    var aporte = state.aporte;
+    var objetivos = state.aporteObjetivos;
+    var livre = sobraRealFinal();
+
+    function pctSobreRenda(v) {
+      if (totalPag <= 0) return 0;
+      var p = (v / totalPag) * 100;
+      return isFinite(p) ? p : 0;
+    }
+
+    var dados = [
+      { nome: 'Custos Fixos',      valor: fixos,     cls: 'fixo',     pct: pctSobreRenda(fixos) },
+      { nome: 'Custos Variáveis',  valor: variaveis, cls: 'variavel', pct: pctSobreRenda(variaveis) },
+      { nome: 'Aporte ao Futuro',  valor: aporte,    cls: 'emerg',    pct: pctSobreRenda(aporte) },
+      { nome: 'Objetivos',         valor: objetivos, cls: 'invest',   pct: pctSobreRenda(objetivos) },
+      { nome: 'Sobra Livre',       valor: livre,     cls: 'livre',    pct: pctSobreRenda(livre) }
+    ];
+
+    var html = '';
+    dados.forEach(function (d) {
+      var pctTxt = d.pct.toFixed(1).replace('.', ',') + '%';
+      var largura = Math.min(Math.max(d.pct, 0), 100);
+      html +=
+        '<div class="diag-row">' +
+          '<div class="dr-head">' +
+            '<div class="dr-name"><span class="dr-dot ' + d.cls + '"></span>' + d.nome + '</div>' +
+            '<div class="dr-vals">' +
+              '<span class="dr-value">' + formatBRL(d.valor) + '</span>' +
+              '<span class="dr-percent">' + pctTxt + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="dr-bar"><div class="dr-bar-fill ' + d.cls + '" style="width:' + largura + '%"></div></div>' +
+        '</div>';
+    });
+    painel.innerHTML = html;
+
+    var totalComprometido = fixos + variaveis;
+    var pctComprometido = pctSobreRenda(totalComprometido);
+    var pctFixos = pctSobreRenda(fixos);
+    var pctVariaveis = pctSobreRenda(variaveis);
+    var pctAporte = pctSobreRenda(aporte + objetivos);
+
+    var texto = '<strong>Renda total:</strong> ' + formatBRL(totalPag) + '<br>';
+    texto += '<strong>Retido para o futuro:</strong> ' + formatBRL(aporte + objetivos) +
+             ' (' + pctAporte.toFixed(1).replace('.', ',') + '%).<br>';
+    texto += '<strong>Comprometido com contas:</strong> ' + formatBRL(totalComprometido) +
+             ' (' + pctComprometido.toFixed(1).replace('.', ',') + '%) — ' +
+             pctFixos.toFixed(1).replace('.', ',') + '% fixos e ' +
+             pctVariaveis.toFixed(1).replace('.', ',') + '% variáveis.';
+
+    if (pctFixos >= 60) {
+      texto += '<br>⚠️ Seus custos fixos estão pesados. Reduzir contratos recorrentes libera caixa rapidamente.';
+    } else if (pctVariaveis >= 40) {
+      texto += '<br>⚠️ Custos variáveis altos. Pequenos ajustes no dia a dia somam muito no fim do mês.';
+    } else if (pctComprometido >= 90) {
+      texto += '<br>⚠️ Quase toda a renda está comprometida. Qualquer imprevisto vira dívida.';
+    } else if (pctComprometido <= 70) {
+      texto += '<br>✅ Boa margem de manobra. Você tem espaço para poupar e investir.';
+    } else {
+      texto += '<br>👍 Equilíbrio razoável. Dá para melhorar com pequenos ajustes.';
+    }
+    legenda.innerHTML = texto;
+  }
+
+  /* ============================================================
+     ABA 3 — FUTURO
+     ============================================================ */
+
+  /* ------------------------------------------------------------
+     FASE 1: PROTEGER
+     ------------------------------------------------------------ */
+  function renderFase1(container) {
+    var meta = metaReserva();
+    var saldo = saldoReservaAtual();
+    var falta = faltaParaMeta();
+    var pct = percentualConclusao();
+    var pctTxt = pct.toFixed(1).replace('.', ',') + '%';
+
+    var tituloHtml =
+      '<div class="phase-title-box fase1">' +
+        '<div class="ptb-icon"><i class="fas fa-shield-halved"></i></div>' +
+        '<div class="ptb-title">🛡️ Objetivo atual: Reserva de Emergência</div>' +
+        '<div class="ptb-sub">Construa sua blindagem antes de investir em patrimônio.</div>' +
+      '</div>';
+
+    var configHtml =
+      '<div class="config-card">' +
+        '<div class="cc-header">' +
+          '<div class="cc-icon"><i class="fas fa-sliders"></i></div>' +
+          '<div><h3>Configuração da Meta</h3><div class="cc-hint">Ajuste uma vez. A meta fica travada até você mudar.</div></div>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="fr-label">Custo de Vida Essencial<small>Média mensal de sobrevivência</small></div>' +
+          '<input type="text" inputmode="numeric" class="fr-input money" id="cfgCustoEssencial" value="' + centsToDisplay(configGlobal.custoEssencial) + '">' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="fr-label">Meses de Proteção<small>Quantos meses quer garantir</small></div>' +
+          '<input type="text" inputmode="numeric" class="fr-input" id="cfgMesesProtecao" value="' + configGlobal.mesesProtecao + '" maxlength="3">' +
+        '</div>' +
+        '<div class="meta-calc-box">' +
+          '<div class="mcb-label">🎯 Meta da Reserva</div>' +
+          '<div class="mcb-value" id="metaReservaValor">' + formatBRL(meta) + '</div>' +
+          '<div class="mcb-detail" id="metaReservaDetalhe">' +
+            centsToDisplay(configGlobal.custoEssencial).replace(/,00$/, '') + ' × ' + configGlobal.mesesProtecao + ' meses' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var saldoHtml =
+      '<div class="saldo-card">' +
+        '<div class="sc-header">' +
+          '<div class="sc-icon"><i class="fas fa-vault"></i></div>' +
+          '<div><h3>Saldo Atual da Reserva</h3><div class="sc-hint">Quanto você já tem guardado hoje (persistente entre meses)</div></div>' +
+        '</div>' +
+        '<div class="sc-input-wrap">' +
+          '<span class="sc-prefix">R$</span>' +
+          '<input type="text" inputmode="numeric" id="cfgSaldoReserva" value="' + centsToDisplay(saldo) + '">' +
+        '</div>' +
+      '</div>';
+
+    var progressoHtml =
+      '<div class="progress-panel">' +
+        '<div class="pp-top">' +
+          '<div class="pp-percent">' + pctTxt + '</div>' +
+          '<div class="pp-status">FASE 1 • PROTEGER</div>' +
+        '</div>' +
+        '<div class="pp-bar"><div class="pp-bar-fill" style="width:' + Math.min(pct, 100) + '%"></div></div>' +
+        '<div class="pp-info">' +
+          '<span>Acumulado: <strong>' + formatBRL(saldo) + '</strong></span>' +
+          '<span>Meta: <strong>' + formatBRL(meta) + '</strong></span>' +
+        '</div>' +
+        '<div class="pp-message">Faltam <strong>' + formatBRL(falta) + '</strong> para atingir seus <strong>' + configGlobal.mesesProtecao + ' meses</strong> de segurança.</div>' +
+      '</div>';
+
+    var aporteHtml =
+      '<div class="aporte-card">' +
+        '<div class="ac-label"><i class="fas fa-hand-holding-dollar"></i> 💰 Aporte para Reserva deste Mês</div>' +
+        '<div class="ac-input-wrap">' +
+          '<span class="ac-prefix">R$</span>' +
+          '<input type="text" inputmode="numeric" id="cfgAporte" value="' + centsToDisplay(state.aporte) + '">' +
+        '</div>' +
+        '<div class="ac-hint">Direcione o que puder para acelerar sua reserva. Sem bloqueios: comece com o valor que couber no mês.</div>' +
+      '</div>';
+
+    container.innerHTML = tituloHtml + configHtml + saldoHtml + progressoHtml + aporteHtml;
+    bindCamposFase1();
+  }
+
+  /* ------------------------------------------------------------
+     FASE 2: CONSTRUÇÃO DE PATRIMÔNIO
+     ------------------------------------------------------------ */
+  function renderFase2(container) {
+    state.aporte = aporteAutomaticoPatrimonio();
+    state.aporteObjetivos = totalParcelasObjetivos();
+    sanfonaAberta = false;
+
+    var aporteAuto = state.aporte;
+    var patrimonioTotal = patrimonioAcumulado();
+
+    // -------- A. Card de Sucesso --------
+    var sucessoHtml =
+      '<div class="phase-title-box fase2">' +
+        '<div class="ptb-icon"><i class="fas fa-trophy"></i></div>' +
+        '<div class="ptb-title">🏆 Objetivo concluído! Sua reserva está completa</div>' +
+        '<div class="ptb-sub">Parabéns! Seus <strong>' + configGlobal.mesesProtecao + ' meses</strong> de proteção foram alcançados e seu futuro está seguro.</div>' +
+      '</div>';
+
+    // -------- B. Card de Construção de Patrimônio --------
+    var patrimonioHtml =
+      '<div class="patrimonio-card">' +
+        '<div class="pat-label"><i class="fas fa-chart-line"></i> 📈 Construção de Patrimônio</div>' +
+        '<div class="pat-value" id="patValueDisplay">' + formatBRL(aporteAuto) + '</div>' +
+        '<div class="pat-percent">Aporte deste mês • ' + configGlobal.percentEsforco + '% da renda</div>' +
+        '<div class="pat-hint" id="patHintDisplay">Seu patrimônio acumulado atual é de <strong>' + formatBRL(patrimonioTotal) + '</strong>. O foco deste mês é multiplicar mais <strong>' + formatBRL(aporteAuto) + '</strong>!</div>' +
+      '</div>';
+
+    // -------- C. Card de Objetivos Pessoais --------
+    var objetivosHtml = buildObjetivosCard();
+
+    // -------- D. Card de Disciplina Financeira --------
+    var disciplinaHtml =
+      '<div class="disciplina-card">' +
+        '<div class="dc-icon"><i class="fas fa-shield-heart"></i></div>' +
+        '<div class="dc-body">' +
+          '<div class="dc-title">💡 Disciplina Financeira</div>' +
+          '<div class="dc-text">' +
+            'Precisou usar a reserva ou parte dela? Lembre-se: após o resgate, a reposição precisará ser feita para manter seus <strong>' + configGlobal.mesesProtecao + ' meses</strong> de proteção e garantir <strong>100% de segurança</strong> contra imprevistos.' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    // -------- E. Painel de Consistência --------
+    var consistenciaHtml = buildConsistenciaCard();
+
+    // -------- F. Accordion (FECHADO) — SÓ OBJETIVOS + ESFORÇO --------
+    var sanfonaHtml =
+      '<div class="accordion" id="accordionConfig">' +
+        '<button class="accordion-header" id="accordionHeader" type="button" aria-expanded="false">' +
+          '<div class="ah-left">' +
+            '<div class="ah-icon"><i class="fas fa-gear"></i></div>' +
+            '<div>' +
+              '<div class="ah-title">⚙️ Ver/Editar Configurações de Objetivos</div>' +
+              '<div class="ah-sub">Ajuste o esforço mensal e gerencie seus objetivos</div>' +
+            '</div>' +
+          '</div>' +
+          '<i class="fas fa-chevron-down ah-chevron"></i>' +
+        '</button>' +
+        '<div class="accordion-body">' +
+          '<div class="accordion-body-inner" id="accordionInner">' +
+            buildConfiguracaoInterna() +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    container.innerHTML =
+      sucessoHtml +
+      patrimonioHtml +
+      objetivosHtml +
+      disciplinaHtml +
+      consistenciaHtml +
+      sanfonaHtml;
+
+    var acc = $('accordionConfig');
+    if (acc) acc.classList.remove('open');
+
+    bindCamposFase2();
+  }
+
+  function buildObjetivosCard() {
+    var objetivos = configGlobal.objetivos;
+    var totalParcelas = totalParcelasObjetivos();
+
+    var listaHtml = '';
+    if (objetivos.length === 0) {
+      listaHtml = '<div class="obj-empty"><i class="fas fa-bullseye"></i>Nenhum objetivo cadastrado. Abra as configurações no rodapé para adicionar até 4 objetivos.</div>';
+    } else {
+      objetivos.forEach(function (o) {
+        var pct = percentualObjetivo(o);
+        var pctTxt = pct.toFixed(0);
+        var parcela = parcelaObjetivo(o);
+        listaHtml +=
+          '<div class="obj-item">' +
+            '<div class="oi-top">' +
+              '<div class="oi-name"><span>✈️ ' + escapeHtml(o.nome) + '</span></div>' +
+              '<div class="oi-pct">' + pctTxt + '%</div>' +
+            '</div>' +
+            '<div class="oi-bar"><div class="oi-bar-fill" style="width:' + pct + '%"></div></div>' +
+            '<div class="oi-bottom">' +
+              '<span>' + formatBRL(o.valorGuardado) + ' / ' + formatBRL(o.valorAlvo) + '</span>' +
+              '<span class="oi-parcela">Parcela: ' + formatBRL(parcela) + '/mês</span>' +
+            '</div>' +
+          '</div>';
+      });
+    }
+
+    return '' +
+      '<div class="obj-card">' +
+        '<div class="oc-header">' +
+          '<div class="oc-icon"><i class="fas fa-plane-departure"></i></div>' +
+          '<div><h3>✈️ Objetivos Pessoais e Viagens</h3><div class="oc-hint">Caixinhas virtuais para curto/médio prazo</div></div>' +
+        '</div>' +
+        '<div class="obj-list">' + listaHtml + '</div>' +
+        (objetivos.length > 0
+          ? '<div class="obj-total"><span class="ot-label">Total para Objetivos no Mês</span><span class="ot-value">' + formatBRL(totalParcelas) + '</span></div>'
+          : '') +
+      '</div>';
+  }
+
+  function buildConsistenciaCard() {
+    var patrimonio = state.aporte;
+    var objetivos = state.aporteObjetivos;
+    var total = patrimonio + objetivos;
+    var sobra = sobraRealFinal();
+    var estourou = total > sobra;
+
+    var alertaHtml = estourou
+      ? '<div class="alert-stress">' +
+          '<i class="fas fa-triangle-exclamation"></i>' +
+          '<div class="as-text"><strong>Atenção:</strong> Seus planos e investimentos ultrapassam o dinheiro disponível neste mês. Revise os valores, os prazos ou suas prioridades antes de fechar o mês.</div>' +
+        '</div>'
+      : '';
+
+    return '' +
+      '<div class="consist-card">' +
+        '<div class="cc-header">' +
+          '<div class="cc-icon"><i class="fas fa-scale-balanced"></i></div>' +
+          '<div><h3>💰 Consistência e Distribuição</h3><div class="cc-hint">Quanto do seu mês vai para o futuro</div></div>' +
+        '</div>' +
+        '<div class="consist-row">' +
+          '<span class="cr-label"><i class="fas fa-chart-line"></i> Patrimônio</span>' +
+          '<span class="cr-value">' + formatBRL(patrimonio) + '</span>' +
+        '</div>' +
+        '<div class="consist-row">' +
+          '<span class="cr-label"><i class="fas fa-plane-departure"></i> Objetivos</span>' +
+          '<span class="cr-value">' + formatBRL(objetivos) + '</span>' +
+        '</div>' +
+        '<div class="consist-row">' +
+          '<span class="cr-label"><i class="fas fa-wallet"></i> Sobra disponível no mês</span>' +
+          '<span class="cr-value">' + formatBRL(sobra) + '</span>' +
+        '</div>' +
+        '<div class="consist-total">' +
+          '<span class="ct-label">Total Destinado ao Futuro</span>' +
+          '<span class="ct-value' + (estourou ? ' over' : '') + '">' + formatBRL(total) + '</span>' +
+        '</div>' +
+        alertaHtml +
+      '</div>';
+  }
+
+  /* ------------------------------------------------------------
+     CONTEÚDO DO ACCORDION (FASE 2) — OBJETIVOS + ESFORÇO
+     ------------------------------------------------------------
+     Ordem exata:
+       1) Cabeçalho: 🎯 Objetivos Pessoais — Até 4 objetivos...
+       2) Esforço Mensal para Patrimônio [%]
+       3) Editores dos 4 objetivos (com indicador R$ X / Mês)
+       4) Botão Adicionar objetivo
+     ------------------------------------------------------------ */
+  function buildConfiguracaoInterna() {
+    var objetivosEditores = '';
+    if (configGlobal.objetivos.length === 0) {
+      objetivosEditores = '<div class="oe-empty">Nenhum objetivo cadastrado ainda. Toque em "Adicionar objetivo" abaixo.</div>';
+    } else {
+      configGlobal.objetivos.forEach(function (o, idx) {
+        var parcela = parcelaObjetivo(o);
+        var concluido = (o.valorAlvo > 0 && o.valorGuardado >= o.valorAlvo);
+        var parcelaTexto = concluido
+          ? 'Concluído ✓'
+          : (o.prazoMeses > 0 ? formatBRL(parcela) + ' / Mês' : '—');
+        var parcelaCls = concluido ? 'oe-parcela done' : 'oe-parcela';
+
+        objetivosEditores +=
+          '<div class="obj-editor" data-obj-idx="' + idx + '">' +
+            '<div class="oe-head">' +
+              '<div class="oe-title">Objetivo ' + (idx + 1) + '</div>' +
+              '<div class="' + parcelaCls + '" data-obj-parcela="' + idx + '">' + parcelaTexto + '</div>' +
+              '<button class="oe-del" type="button" data-del-obj="' + idx + '" aria-label="Remover"><i class="fas fa-trash-alt"></i></button>' +
+            '</div>' +
+            '<div class="oe-field"><label>Descrição</label>' +
+              '<input type="text" class="text" data-obj-field="nome" data-obj-idx="' + idx + '" value="' + escapeHtml(o.nome) + '" placeholder="Ex: Férias de Julho">' +
+            '</div>' +
+            '<div class="oe-field"><label>Valor Alvo (R$)</label>' +
+              '<input type="text" inputmode="numeric" data-obj-field="valorAlvo" data-obj-idx="' + idx + '" value="' + centsToDisplay(o.valorAlvo) + '">' +
+            '</div>' +
+            '<div class="oe-field"><label>Já guardado (R$)</label>' +
+              '<input type="text" inputmode="numeric" data-obj-field="valorGuardado" data-obj-idx="' + idx + '" value="' + centsToDisplay(o.valorGuardado) + '">' +
+            '</div>' +
+            '<div class="oe-field"><label>Prazo (meses)</label>' +
+              '<input type="text" inputmode="numeric" data-obj-field="prazoMeses" data-obj-idx="' + idx + '" value="' + o.prazoMeses + '" maxlength="3">' +
+            '</div>' +
+          '</div>';
+      });
+    }
+
+    var podeAdicionar = configGlobal.objetivos.length < MAX_OBJETIVOS;
+
+    return '' +
+      '<div class="obj-block-header">' +
+        '<div class="obh-icon"><i class="fas fa-bullseye"></i></div>' +
+        '<div class="obh-text">' +
+          '<h3>🎯 Objetivos Pessoais</h3>' +
+          '<div class="obh-hint">Até 4 objetivos de curto / médio / Longo prazo</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="field-row">' +
+        '<div class="fr-label">Esforço Mensal para Patrimônio<small>% da renda para aporte na Fase 2</small></div>' +
+        '<input type="text" inputmode="numeric" class="fr-input" id="cfgPercentEsforco" value="' + configGlobal.percentEsforco + '" maxlength="3">' +
+      '</div>' +
+      '<div style="margin-top:14px;">' + objetivosEditores + '</div>' +
+      (podeAdicionar
+        ? '<button class="btn btn-ghost" id="btnAddObjetivo" style="margin-top:10px;"><i class="fas fa-plus"></i> Adicionar objetivo</button>'
+        : '<div class="oe-empty" style="margin-top:10px;">Limite de 4 objetivos atingido.</div>');
+  }
+
+  /* ------------------------------------------------------------
+     BIND — FASE 1
+     ------------------------------------------------------------ */
+  function bindCamposFase1() {
+    var cfgCusto = $('cfgCustoEssencial');
+    if (cfgCusto) {
+      configurarCampoMoedaLivre(
+        cfgCusto,
+        function () { return configGlobal.custoEssencial; },
+        function (centavos) {
+          configGlobal.custoEssencial = centavos > 0 ? centavos : 0;
+          salvarTudo();
+        },
+        function () {
+          atualizarMetaInline();
+          if (faseAtual() === 2) atualizarFuturo();
+        }
+      );
+    }
+
+    var cfgMeses = $('cfgMesesProtecao');
+    if (cfgMeses) {
+      configurarCampoInteiro(
+        cfgMeses,
+        function () { return configGlobal.mesesProtecao; },
+        function (n) { configGlobal.mesesProtecao = n; salvarTudo(); },
+        1, 120,
+        function () {
+          atualizarMetaInline();
+          if (faseAtual() === 2) atualizarFuturo();
+        }
+      );
+    }
+
+    var cfgSaldo = $('cfgSaldoReserva');
+    if (cfgSaldo) {
+      configurarCampoMoedaLivre(
+        cfgSaldo,
+        function () { return configGlobal.saldoReserva; },
+        function (centavos) { configGlobal.saldoReserva = centavos; salvarTudo(); },
+        function () {
+          atualizarProgressoInlineFase1();
+          if (faseAtual() === 2) atualizarFuturo();
+        }
+      );
+    }
+
+    var cfgAporte = $('cfgAporte');
+    if (cfgAporte) {
+      configurarCampoMoedaLivre(
+        cfgAporte,
+        function () { return state.aporte; },
+        function (centavos) { state.aporte = centavos; salvarStateNoMesAtual(); },
+        function () {
+          atualizarResumo();
+          atualizarTaxaPoupanca();
+          atualizarDiagnostico();
+        }
+      );
+    }
+  }
+
+  /* ------------------------------------------------------------
+     BIND — FASE 2
+     ------------------------------------------------------------ */
+  function bindCamposFase2() {
+    // Accordion: toggle abre/fecha o painel
+    var header = $('accordionHeader');
+    var accordion = $('accordionConfig');
+    if (header && accordion && !header._boundAccordion) {
+      header._boundAccordion = true;
+      header.addEventListener('click', function () {
+        sanfonaAberta = !sanfonaAberta;
+        accordion.classList.toggle('open', sanfonaAberta);
+        header.setAttribute('aria-expanded', sanfonaAberta ? 'true' : 'false');
+      });
+    }
+
+    // % Esforço
+    var cfgEsforco = $('cfgPercentEsforco');
+    if (cfgEsforco) {
+      configurarCampoInteiro(
+        cfgEsforco,
+        function () { return configGlobal.percentEsforco; },
+        function (n) {
+          configGlobal.percentEsforco = n;
+          state.aporte = aporteAutomaticoPatrimonio();
+          salvarStateNoMesAtual();
+          salvarTudo();
+        },
+        0, 100,
+        function () {
+          state.aporte = aporteAutomaticoPatrimonio();
+          var patValue = $('patValueDisplay');
+          var patPercent = document.querySelector('.patrimonio-card .pat-percent');
+          var patHint = $('patHintDisplay');
+          if (patValue) patValue.textContent = formatBRL(state.aporte);
+          if (patPercent) patPercent.textContent = 'Aporte deste mês • ' + configGlobal.percentEsforco + '% da renda';
+          if (patHint) {
+            patHint.innerHTML =
+              'Seu patrimônio acumulado atual é de <strong>' + formatBRL(patrimonioAcumulado()) +
+              '</strong>. O foco deste mês é multiplicar mais <strong>' + formatBRL(state.aporte) + '</strong>!';
+          }
+          atualizarResumo();
+          atualizarTaxaPoupanca();
+          atualizarDiagnostico();
+          atualizarConsistenciaInline();
+          validarBotaoSalvar();
+        }
+      );
+    }
+
+    bindObjetivosEditor();
+  }
+
+  function bindObjetivosEditor() {
+    // ---- Nome (texto livre) ----
+    var textInputs = document.querySelectorAll('[data-obj-field="nome"]');
+    textInputs.forEach(function (input) {
+      if (input._boundObj) return;
+      input._boundObj = true;
+      input.addEventListener('input', function () {
+        var idx = parseInt(this.getAttribute('data-obj-idx'), 10);
+        if (isNaN(idx) || !configGlobal.objetivos[idx]) return;
+        configGlobal.objetivos[idx].nome = this.value;
+        salvarTudo();
+      });
+      input.addEventListener('blur', function () {
+        var idx = parseInt(this.getAttribute('data-obj-idx'), 10);
+        if (isNaN(idx) || !configGlobal.objetivos[idx]) return;
+        var v = this.value.trim();
+        if (v.length === 0) v = 'Meu objetivo';
+        this.value = v;
+        configGlobal.objetivos[idx].nome = v;
+        salvarTudo();
+        atualizarObjetivosInline();
+        atualizarConsistenciaInline();
+        validarBotaoSalvar();
+      });
+    });
+
+    // ---- Valor Alvo e Valor Guardado (moeda) ----
+    ['valorAlvo', 'valorGuardado'].forEach(function (field) {
+      var inputs = document.querySelectorAll('[data-obj-field="' + field + '"]');
+      inputs.forEach(function (input) {
+        if (input._boundObj) return;
+        input._boundObj = true;
+        input.setAttribute('inputmode', 'numeric');
+
+        input.addEventListener('focus', function () {
+          var idx = parseInt(this.getAttribute('data-obj-idx'), 10);
+          if (isNaN(idx) || !configGlobal.objetivos[idx]) return;
+          var v = configGlobal.objetivos[idx][field];
+          this.value = v > 0 ? String(v) : '';
+          var len = this.value.length;
+          try { this.setSelectionRange(len, len); } catch (e) {}
+        });
+
+        input.addEventListener('keydown', function (e) {
+          var allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','Home','End'];
+          if (allowed.indexOf(e.key) !== -1) return;
+          if ((e.ctrlKey || e.metaKey) && ['a','c','v','x'].indexOf(e.key.toLowerCase()) !== -1) return;
+          if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+        });
+
+        input.addEventListener('input', function () {
+          var idx = parseInt(this.getAttribute('data-obj-idx'), 10);
+          if (isNaN(idx) || !configGlobal.objetivos[idx]) return;
+          var digitos = this.value.replace(/\D/g, '');
+          if (digitos.length > 12) digitos = digitos.slice(-12);
+          if (this.value !== digitos) this.value = digitos;
+          var centavos = parseInt(digitos, 10);
+          if (isNaN(centavos)) centavos = 0;
+          configGlobal.objetivos[idx][field] = centavos;
+          salvarTudo();
+          // ⚡ Cálculo em tempo real: atualiza a parcela no cabeçalho
+          atualizarParcelaInline(idx);
+        });
+
+        input.addEventListener('blur', function () {
+          var idx = parseInt(this.getAttribute('data-obj-idx'), 10);
+          if (isNaN(idx) || !configGlobal.objetivos[idx]) return;
+          var digitos = this.value.replace(/\D/g, '');
+          var centavos = parseInt(digitos, 10);
+          if (isNaN(centavos)) centavos = 0;
+          configGlobal.objetivos[idx][field] = centavos;
+          if (configGlobal.objetivos[idx].valorGuardado > configGlobal.objetivos[idx].valorAlvo) {
+            configGlobal.objetivos[idx].valorGuardado = configGlobal.objetivos[idx].valorAlvo;
+          }
+          this.value = centsToDisplay(configGlobal.objetivos[idx][field]);
+          salvarTudo();
+          atualizarParcelaInline(idx);
+          atualizarObjetivosInline();
+          atualizarConsistenciaInline();
+          validarBotaoSalvar();
+        });
+      });
+    });
+
+    // ---- Prazo em meses (inteiro) ----
+    var prazos = document.querySelectorAll('[data-obj-field="prazoMeses"]');
+    prazos.forEach(function (input) {
+      if (input._boundObj) return;
+      input._boundObj = true;
+
+      input.addEventListener('keydown', function (e) {
+        var allowed = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab','Enter','Home','End'];
+        if (allowed.indexOf(e.key) !== -1) return;
+        if ((e.ctrlKey || e.metaKey) && ['a','c','v','x'].indexOf(e.key.toLowerCase()) !== -1) return;
+        if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+      });
+
+      input.addEventListener('focus', function () { this.select(); });
+
+      input.addEventListener('input', function () {
+        var idx = parseInt(this.getAttribute('data-obj-idx'), 10);
+        if (isNaN(idx) || !configGlobal.objetivos[idx]) return;
+        var v = this.value.replace(/\D/g, '');
+        if (v === '') { configGlobal.objetivos[idx].prazoMeses = 1; salvarTudo(); atualizarParcelaInline(idx); return; }
+        var n = parseInt(v, 10);
+        if (isNaN(n)) n = 1;
+        if (n > 360) n = 360;
+        configGlobal.objetivos[idx].prazoMeses = n;
+        salvarTudo();
+        // ⚡ Cálculo em tempo real: atualiza a parcela no cabeçalho
+        atualizarParcelaInline(idx);
+      });
+
+      input.addEventListener('blur', function () {
+        var idx = parseInt(this.getAttribute('data-obj-idx'), 10);
+        if (isNaN(idx) || !configGlobal.objetivos[idx]) return;
+        var n = parseInt(this.value, 10);
+        if (isNaN(n) || n < 1) n = 1;
+        if (n > 360) n = 360;
+        this.value = n;
+        configGlobal.objetivos[idx].prazoMeses = n;
+        salvarTudo();
+        atualizarParcelaInline(idx);
+        atualizarObjetivosInline();
+        atualizarConsistenciaInline();
+        validarBotaoSalvar();
+      });
+    });
+
+    // ---- Botão de lixeira (remover objetivo) ----
+    var dels = document.querySelectorAll('[data-del-obj]');
+    dels.forEach(function (btn) {
+      if (btn._boundObj) return;
+      btn._boundObj = true;
+      btn.addEventListener('click', function () {
+        var idx = parseInt(this.getAttribute('data-del-obj'), 10);
+        if (isNaN(idx)) return;
+        if (!confirm('Remover este objetivo?')) return;
+        configGlobal.objetivos.splice(idx, 1);
+        salvarTudo();
+        atualizarFuturo();
+        atualizarResumo();
+        atualizarTaxaPoupanca();
+        atualizarDiagnostico();
+        validarBotaoSalvar();
+      });
+    });
+
+    // ---- Botão adicionar objetivo ----
+    var btnAdd = $('btnAddObjetivo');
+    if (btnAdd && !btnAdd._boundObj) {
+      btnAdd._boundObj = true;
+      btnAdd.addEventListener('click', function () {
+        if (configGlobal.objetivos.length >= MAX_OBJETIVOS) {
+          showToast('Limite de 4 objetivos atingido', 'error');
+          return;
+        }
+        configGlobal.objetivos.push({
+          nome: 'Novo objetivo',
+          valorAlvo: 100000,
+          valorGuardado: 0,
+          prazoMeses: 12
+        });
+        salvarTudo();
+        atualizarFuturo();
+        atualizarResumo();
+        atualizarTaxaPoupanca();
+        atualizarDiagnostico();
+        validarBotaoSalvar();
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------
+     ATUALIZAÇÃO EM TEMPO REAL DA PARCELA NO CABEÇALHO
+     ------------------------------------------------------------
+     Localiza o <div data-obj-parcela="IDX"> dentro do accordion
+     e reescreve o texto "R$ X / Mês" (ou "Concluído ✓")
+     conforme a fórmula (valorAlvo - valorGuardado) / prazoMeses.
+     ------------------------------------------------------------ */
+  function atualizarParcelaInline(idx) {
+    var el = document.querySelector('[data-obj-parcela="' + idx + '"]');
+    if (!el) return;
+    var o = configGlobal.objetivos[idx];
+    if (!o) { el.textContent = '—'; return; }
+
+    var concluido = (o.valorAlvo > 0 && o.valorGuardado >= o.valorAlvo);
+    if (concluido) {
+      el.textContent = 'Concluído ✓';
+      el.classList.add('done');
+      return;
+    }
+    el.classList.remove('done');
+    if (o.prazoMeses > 0) {
+      el.textContent = formatBRL(parcelaObjetivo(o)) + ' / Mês';
+    } else {
+      el.textContent = '—';
+    }
+  }
+
+  function atualizarObjetivosInline() {
+    var objList = document.querySelector('.obj-list');
+    var objTotal = document.querySelector('.obj-total .ot-value');
+    if (!objList) return;
+
+    var objetivos = configGlobal.objetivos;
+    if (objetivos.length === 0) {
+      objList.innerHTML = '<div class="obj-empty"><i class="fas fa-bullseye"></i>Nenhum objetivo cadastrado. Abra as configurações no rodapé para adicionar até 4 objetivos.</div>';
+      var ot = document.querySelector('.obj-total');
+      if (ot) ot.remove();
+      return;
+    }
+
+    var html = '';
+    objetivos.forEach(function (o) {
+      var pct = percentualObjetivo(o);
+      var pctTxt = pct.toFixed(0);
+      var parcela = parcelaObjetivo(o);
+      html +=
+        '<div class="obj-item">' +
+          '<div class="oi-top">' +
+            '<div class="oi-name"><span>✈️ ' + escapeHtml(o.nome) + '</span></div>' +
+            '<div class="oi-pct">' + pctTxt + '%</div>' +
+          '</div>' +
+          '<div class="oi-bar"><div class="oi-bar-fill" style="width:' + pct + '%"></div></div>' +
+          '<div class="oi-bottom">' +
+            '<span>' + formatBRL(o.valorGuardado) + ' / ' + formatBRL(o.valorAlvo) + '</span>' +
+            '<span class="oi-parcela">Parcela: ' + formatBRL(parcela) + '/mês</span>' +
+          '</div>' +
+        '</div>';
+    });
+    objList.innerHTML = html;
+
+    var totalParcelas = totalParcelasObjetivos();
+    var totalEl = document.querySelector('.obj-total');
+    if (totalEl) {
+      totalEl.querySelector('.ot-value').textContent = formatBRL(totalParcelas);
+    } else {
+      objList.insertAdjacentHTML('afterend',
+        '<div class="obj-total"><span class="ot-label">Total para Objetivos no Mês</span><span class="ot-value">' + formatBRL(totalParcelas) + '</span></div>');
+    }
+
+    atualizarConsistenciaInline();
+  }
+
+  function atualizarConsistenciaInline() {
+    state.aporte = aporteAutomaticoPatrimonio();
+    state.aporteObjetivos = totalParcelasObjetivos();
+
+    var consistCard = document.querySelector('.consist-card');
+    if (!consistCard) return;
+
+    var patrimonio = state.aporte;
+    var objetivos = state.aporteObjetivos;
+    var total = patrimonio + objetivos;
+    var sobra = sobraRealFinal();
+    var estourou = total > sobra;
+
+    var rows = consistCard.querySelectorAll('.consist-row .cr-value');
+    if (rows.length >= 3) {
+      rows[0].textContent = formatBRL(patrimonio);
+      rows[1].textContent = formatBRL(objetivos);
+      rows[2].textContent = formatBRL(sobra);
+    }
+    var totalEl = consistCard.querySelector('.consist-total .ct-value');
+    if (totalEl) {
+      totalEl.textContent = formatBRL(total);
+      totalEl.classList.toggle('over', estourou);
+    }
+
+    var alerta = consistCard.querySelector('.alert-stress');
+    if (estourou && !alerta) {
+      consistCard.insertAdjacentHTML('beforeend',
+        '<div class="alert-stress">' +
+          '<i class="fas fa-triangle-exclamation"></i>' +
+          '<div class="as-text"><strong>Atenção:</strong> Seus planos e investimentos ultrapassam o dinheiro disponível neste mês. Revise os valores, os prazos ou suas prioridades antes de fechar o mês.</div>' +
+        '</div>');
+    } else if (!estourou && alerta) {
+      alerta.remove();
+    }
+  }
+
+  function atualizarMetaInline() {
+    var meta = configGlobal.custoEssencial * configGlobal.mesesProtecao;
+    var metaValor = $('metaReservaValor');
+    var metaDetalhe = $('metaReservaDetalhe');
+    if (metaValor) metaValor.textContent = formatBRL(meta);
+    if (metaDetalhe) {
+      metaDetalhe.textContent =
+        centsToDisplay(configGlobal.custoEssencial).replace(/,00$/, '') +
+        ' × ' + configGlobal.mesesProtecao + ' meses';
+    }
+  }
+
+  function atualizarProgressoInlineFase1() {
+    var meta = metaReserva();
+    var saldo = saldoReservaAtual();
+    var pct = percentualConclusao();
+
+    var ppPercent = document.querySelector('.pp-percent');
+    var ppBarFill = document.querySelector('.pp-bar-fill');
+    var ppInfo = document.querySelector('.pp-info');
+    var ppMessage = document.querySelector('.pp-message');
+
+    if (ppPercent) ppPercent.textContent = pct.toFixed(1).replace('.', ',') + '%';
+    if (ppBarFill) ppBarFill.style.width = Math.min(pct, 100) + '%';
+    if (ppInfo) {
+      ppInfo.innerHTML =
+        '<span>Acumulado: <strong>' + formatBRL(saldo) + '</strong></span>' +
+        '<span>Meta: <strong>' + formatBRL(meta) + '</strong></span>';
+    }
+    if (ppMessage) {
+      ppMessage.innerHTML =
+        'Faltam <strong>' + formatBRL(faltaParaMeta()) + '</strong> para atingir seus <strong>' +
+        configGlobal.mesesProtecao + ' meses</strong> de segurança.';
+    }
+  }
+
+  function atualizarFuturoSeVisivel() {
+    if (faseAtual() !== 2) return;
+    var patValue = $('patValueDisplay');
+    var patHint = $('patHintDisplay');
+    var patPercent = document.querySelector('.patrimonio-card .pat-percent');
+    if (!patValue) return;
+
+    state.aporte = aporteAutomaticoPatrimonio();
+    state.aporteObjetivos = totalParcelasObjetivos();
+    patValue.textContent = formatBRL(state.aporte);
+    if (patPercent) patPercent.textContent = 'Aporte deste mês • ' + configGlobal.percentEsforco + '% da renda';
+    if (patHint) {
+      patHint.innerHTML =
+        'Seu patrimônio acumulado atual é de <strong>' + formatBRL(patrimonioAcumulado()) +
+        '</strong>. O foco deste mês é multiplicar mais <strong>' + formatBRL(state.aporte) + '</strong>!';
+    }
+    atualizarConsistenciaInline();
+    validarBotaoSalvar();
+  }
+
+  /* ------------------------------------------------------------
+     VALIDADOR DE ESTRESSE — botão Salvar
+     ------------------------------------------------------------ */
+  function validarBotaoSalvar() {
+    var btn = $('btnSalvarMes');
+    if (!btn) return;
+    if (faseAtual() !== 2) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-save"></i> SALVAR MÊS NO HISTÓRICO';
+      return;
+    }
+    var total = state.aporte + state.aporteObjetivos;
+    var sobra = sobraRealFinal();
+    if (total > sobra) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-triangle-exclamation"></i> REVISE OS VALORES ANTES DE SALVAR';
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-save"></i> SALVAR MÊS NO HISTÓRICO';
+    }
+  }
+
+  /* ------------------------------------------------------------
+     ABA FUTURO — DECISÃO DE FASE
+     ------------------------------------------------------------ */
+  function atualizarFuturo() {
+    var container = $('futuroConteudo');
+    if (!container) return;
+
+    var fase = faseAtual();
+
+    if (fase === 1) {
+      renderFase1(container);
+    } else {
+      state.aporte = aporteAutomaticoPatrimonio();
+      state.aporteObjetivos = totalParcelasObjetivos();
+      salvarStateNoMesAtual();
+      renderFase2(container);
+      atualizarResumo();
+      atualizarTaxaPoupanca();
+      atualizarDiagnostico();
+    }
+    validarBotaoSalvar();
+  }
+
+  /* ------------------------------------------------------------
+     HISTÓRICO
+     ------------------------------------------------------------ */
+  function calcularTotaisDoMes(m) {
+    var totalPag = m.pagamentos.reduce(function (a, p) { return a + p.valor; }, 0);
+    var totalDesp = m.despesas.reduce(function (a, d) { return a + d.valor; }, 0);
+    var aporte = m.aporte || 0;
+    var aporteObj = m.aporteObjetivos || 0;
+    return {
+      pagamentos: totalPag,
+      despesas: totalDesp,
+      aporte: aporte,
+      aporteObjetivos: aporteObj,
+      sobraReal: totalPag - aporte - aporteObj - totalDesp,
+      saldoReserva: m.saldoReservaSnapshot || 0
+    };
+  }
+
+  function atualizarHistorico() {
+    var tbody = $('historyBody');
+    if (!tbody) return;
+
+    var chaves = Object.keys(meses);
+    if (chaves.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="5"><div class="empty-history"><i class="fas fa-inbox"></i>Nenhum mês salvo ainda</div></td></tr>';
+      return;
+    }
+
+    chaves.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+
+    var chaveAtiva = chaveAtual();
+    var html = '';
+    chaves.forEach(function (chave) {
+      var m = meses[chave];
+      var t = calcularTotaisDoMes(m);
+      var cls = t.sobraReal >= 0 ? 'positive' : 'negative';
+      var partes = chave.split('-');
+      var ano = parseInt(partes[0], 10);
+      var mesIdx = parseInt(partes[1], 10) - 1;
+      var rotulo = NOMES_MESES_CURTOS[mesIdx] + '/' + ano;
+      var isAtual = chave === chaveAtiva ? ' is-current' : '';
+
+      html +=
+        '<tr class="history-row' + isAtual + '" data-chave="' + chave + '">' +
+          '<td class="month-name">' + rotulo + '</td>' +
+          '<td>' + formatBRL(t.pagamentos) + '</td>' +
+          '<td>' + formatBRL(t.despesas) + '</td>' +
+          '<td>' + formatBRL(t.aporte + t.aporteObjetivos) + '</td>' +
+          '<td class="' + cls + '">' + formatBRL(t.sobraReal) + '</td>' +
+        '</tr>';
+    });
+    tbody.innerHTML = html;
+
+    var linhas = tbody.querySelectorAll('.history-row');
+    linhas.forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        var chave = this.getAttribute('data-chave');
+        if (!chave) return;
+        var partes = chave.split('-');
+        var ano = parseInt(partes[0], 10);
+        var mesIdx = parseInt(partes[1], 10) - 1;
+        if (isNaN(ano) || isNaN(mesIdx)) return;
+        carregarMesNaTela(ano, mesIdx);
+        renderTudo();
+        showToast('📂 ' + nomeMesCompleto(ano, mesIdx) + ' carregado', 'success');
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------
+     TROCAR DE MÊS
+     ------------------------------------------------------------ */
+  function irParaMesAnterior() {
+    var m = mesAtual.mes - 1;
+    var a = mesAtual.ano;
+    if (m < 0) { m = 11; a -= 1; }
+    carregarMesNaTela(a, m);
+    renderTudo();
+  }
+
+  function irParaMesProximo() {
+    var m = mesAtual.mes + 1;
+    var a = mesAtual.ano;
+    if (m > 11) { m = 0; a += 1; }
+    carregarMesNaTela(a, m);
+    renderTudo();
+  }
+
+  function irParaMesHoje() {
+    var hoje = new Date();
+    carregarMesNaTela(hoje.getFullYear(), hoje.getMonth());
+    renderTudo();
+  }
+
+  function salvarMesNoHistorico() {
+    if (faseAtual() === 2) {
+      state.aporte = aporteAutomaticoPatrimonio();
+      state.aporteObjetivos = totalParcelasObjetivos();
+    }
+
+    if (faseAtual() === 2) {
+      var total = state.aporte + state.aporteObjetivos;
+      var sobra = sobraRealFinal();
+      if (total > sobra) {
+        showToast('⚠️ Revise os valores antes de salvar', 'error');
+        return;
+      }
+    }
+
+    var chave = chaveAtual();
+    var copia = {
+      pagamentos: state.pagamentos.map(function (p) { return { nome: p.nome, valor: p.valor }; }),
+      despesas: state.despesas.map(function (d) { return { nome: d.nome, valor: d.valor }; }),
+      aporte: state.aporte,
+      aporteObjetivos: state.aporteObjetivos,
+      saldoReservaSnapshot: configGlobal.saldoReserva,
+      timestamp: new Date().toISOString()
+    };
+    meses[chave] = copia;
+    salvarTudo();
+    atualizarHeaderMes();
+    atualizarHistorico();
+    showToast('✅ ' + nomeMesCompleto(mesAtual.ano, mesAtual.mes) + ' salvo!', 'success');
+  }
+
+  /* ------------------------------------------------------------
+     EXPORTAR / IMPORTAR
+     ------------------------------------------------------------ */
+  function exportarDados() {
+    salvarStateNoMesAtual();
+    var dados = {
+      versao: '18.0',
+      metodo: 'se-pague-primeiro-fases',
+      exportadoEm: new Date().toISOString(),
+      mesAtual: { ano: mesAtual.ano, mes: mesAtual.mes },
+      configGlobal: configGlobal,
+      meses: meses
+    };
+    var blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'planer-financeiro-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    showToast('📥 Backup exportado!', 'success');
+  }
+
+  function importarDados() {
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.addEventListener('change', function (e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          var dados = JSON.parse(ev.target.result);
+          if (!dados || typeof dados !== 'object') {
+            showToast('❌ Arquivo inválido', 'error');
+            return;
+          }
+
+          if (dados.configGlobal && typeof dados.configGlobal === 'object') {
+            var cg = dados.configGlobal;
+            configGlobal.custoEssencial = normalizarValor(cg.custoEssencial);
+            if (configGlobal.custoEssencial <= 0) configGlobal.custoEssencial = CUSTO_ESSENCIAL_PADRAO;
+            configGlobal.mesesProtecao = normalizarInteiro(cg.mesesProtecao, MESES_PROTECAO_PADRAO, 1, 120);
+            configGlobal.percentEsforco = normalizarInteiro(cg.percentEsforco, PERCENT_ESFORCO_PADRAO, 0, 100);
+            configGlobal.saldoReserva = normalizarValor(cg.saldoReserva);
+            configGlobal.objetivos = normalizarObjetivos(cg.objetivos);
+          }
+
+          var novosMeses = {};
+          if (dados.meses && typeof dados.meses === 'object' && !Array.isArray(dados.meses)) {
+            Object.keys(dados.meses).forEach(function (k) {
+              var s = normalizarSnapshot(dados.meses[k]);
+              if (s) novosMeses[k] = s;
+            });
+            if (dados.mesAtual && typeof dados.mesAtual.ano === 'number' &&
+                typeof dados.mesAtual.mes === 'number' &&
+                dados.mesAtual.mes >= 0 && dados.mesAtual.mes <= 11) {
+              mesAtual = { ano: dados.mesAtual.ano, mes: dados.mesAtual.mes };
+            }
+          }
+
+          if (Object.keys(novosMeses).length === 0) {
+            showToast('❌ Nenhum mês encontrado no arquivo', 'error');
+            return;
+          }
+
+          meses = novosMeses;
+
+          var chaveAtualStr = chaveAtual();
+          if (!meses[chaveAtualStr]) {
+            var chavesOrd = Object.keys(meses).sort();
+            if (chavesOrd.length > 0) {
+              var ultima = chavesOrd[chavesOrd.length - 1];
+              var partesU = ultima.split('-');
+              mesAtual = { ano: parseInt(partesU[0], 10), mes: parseInt(partesU[1], 10) - 1 };
+            }
+          }
+
+          carregarMesNaTela(mesAtual.ano, mesAtual.mes);
+          salvarTudo();
+          renderTudo();
+          showToast('✅ Dados importados!', 'success');
+        } catch (err) {
+          showToast('❌ Erro ao ler arquivo', 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+    input.click();
+  }
+
+  function limparHistorico() {
+    if (!confirm('Tem certeza que deseja LIMPAR TODO O HISTÓRICO? Esta ação não pode ser desfeita.')) return;
+    meses = {};
+    salvarTudo();
+    state = criarMesVazio();
+    salvarStateNoMesAtual();
+    renderTudo();
+    showToast('🗑️ Histórico limpo', 'success');
+  }
+
+  /* ------------------------------------------------------------
+     NAVEGAÇÃO POR ABAS
+     ------------------------------------------------------------ */
+  function setupTabs() {
+    var botoes = document.querySelectorAll('.nav-btn');
+    var paineis = {
+      'inicio': $('tab-inicio'),
+      'lancar': $('tab-lancar'),
+      'futuro': $('tab-futuro')
+    };
+
+    botoes.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var tab = this.getAttribute('data-tab');
+        botoes.forEach(function (b) { b.classList.remove('active'); });
+        this.classList.add('active');
+        Object.keys(paineis).forEach(function (k) {
+          paineis[k].classList.toggle('active', k === tab);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (tab === 'inicio') {
+          atualizarResumo();
+          atualizarTaxaPoupanca();
+          atualizarDiagnostico();
+        }
+        if (tab === 'futuro') {
+          atualizarFuturo();
+        }
+      });
+    });
+  }
+
+  function renderTudo() {
+    atualizarHeaderMes();
+    renderPagamentos();
+    renderDespesas();
+    atualizarResumo();
+    atualizarTaxaPoupanca();
+    atualizarDiagnostico();
+    atualizarFuturo();
+    atualizarHistorico();
+    validarBotaoSalvar();
+  }
+
+  function init() {
+    carregarTudo();
+    carregarMesNaTela(mesAtual.ano, mesAtual.mes);
+    renderTudo();
+    setupTabs();
+
+    $('btnMesAnterior').addEventListener('click', irParaMesAnterior);
+    $('btnMesProximo').addEventListener('click', irParaMesProximo);
+    $('btnMesHoje').addEventListener('click', irParaMesHoje);
+    $('btnSalvarMes').addEventListener('click', salvarMesNoHistorico);
+    $('btnExportar').addEventListener('click', exportarDados);
+    $('btnImportar').addEventListener('click', importarDados);
+    $('btnLimparHistorico').addEventListener('click', limparHistorico);
+  }
+
+  /* ------------------------------------------------------------
+     HELPERS
+     ------------------------------------------------------------ */
+  function escapeHtml(str) {
+    if (typeof str !== 'string') return '';
+    return str.replace(/[&<>"']/g, function (c) {
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('Service Worker registrado!', reg))
+        .catch(err => console.error('Erro ao registrar Service Worker:', err));
+    });
+  }
+</script>
+</body>
+</html>
